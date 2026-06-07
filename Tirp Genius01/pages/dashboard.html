@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard — TripGenius</title>
+<link rel="stylesheet" href="../style.css"/>
+<style>
+.dash-header { background:var(--white); border-bottom:1px solid var(--border); padding:32px 48px; }
+.dh-inner    { max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+.dh-greet    { font-family:var(--font-display); font-size:1.8rem; font-weight:700; }
+.dh-sub      { font-size:.85rem; color:var(--muted); margin-top:4px; }
+
+.dash-body { max-width:1100px; margin:32px auto; padding:0 48px 60px; }
+
+/* Stats row */
+.stat-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px; }
+.stat-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:22px 20px; transition:var(--transition);
+}
+.stat-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+.sc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+.sc-icon { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:1.2rem; }
+.sc-trend { font-size:.72rem; font-weight:600; padding:3px 8px; border-radius:6px; }
+.trend-up   { background:var(--accent-lt); color:var(--accent); }
+.trend-down { background:var(--red-lt); color:var(--red); }
+.sc-val { font-family:var(--font-display); font-size:2rem; font-weight:700; line-height:1; }
+.sc-lbl { font-size:.78rem; color:var(--muted); margin-top:4px; }
+
+/* Two column layout */
+.dash-grid { display:grid; grid-template-columns:1fr 320px; gap:24px; }
+
+/* Upcoming trip card */
+.upcoming-trip {
+  background: linear-gradient(135deg,#1a3a2a,#2d6a4f);
+  border-radius:var(--radius-lg); padding:24px; color:#fff;
+  margin-bottom:20px; position:relative; overflow:hidden;
+}
+.upcoming-trip::after {
+  content:'🏖️'; position:absolute; right:20px; top:50%;
+  transform:translateY(-50%); font-size:5rem; opacity:.15;
+}
+.ut-tag { font-size:.72rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; opacity:.75; margin-bottom:10px; }
+.ut-name { font-family:var(--font-display); font-size:1.8rem; font-weight:700; margin-bottom:8px; }
+.ut-info { font-size:.85rem; opacity:.8; margin-bottom:18px; }
+.ut-days {
+  display:inline-block; background:rgba(255,255,255,.15);
+  border-radius:8px; padding:8px 16px; font-size:.85rem; font-weight:600; margin-bottom:18px;
+}
+.ut-actions { display:flex; gap:10px; }
+.ut-btn-white {
+  background:#fff; color:var(--accent); border:none;
+  padding:9px 20px; border-radius:8px; font-size:.82rem; font-weight:700;
+  cursor:pointer; transition:var(--transition);
+}
+.ut-btn-white:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.2); }
+.ut-btn-ghost {
+  background:rgba(255,255,255,.12); color:#fff; border:1.5px solid rgba(255,255,255,.3);
+  padding:9px 18px; border-radius:8px; font-size:.82rem; font-weight:600;
+  cursor:pointer; transition:var(--transition);
+}
+.ut-btn-ghost:hover { background:rgba(255,255,255,.22); }
+
+/* Recent activity */
+.activity-list { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px; margin-bottom:20px; }
+.al-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.al-title { font-family:var(--font-display); font-weight:700; font-size:1rem; }
+.al-item { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border); }
+.al-item:last-child { border:none; }
+.al-dot { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-size:1rem; flex-shrink:0; }
+.al-info { flex:1; }
+.al-action { font-size:.85rem; font-weight:500; margin-bottom:2px; }
+.al-time   { font-size:.75rem; color:var(--muted); }
+.al-meta   { font-size:.78rem; color:var(--accent); font-weight:600; }
+
+/* Spending chart */
+.spend-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px; margin-bottom:20px; }
+.spend-bars { display:flex; align-items:flex-end; gap:8px; height:120px; margin:16px 0 8px; }
+.spend-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.spend-bar {
+  width:100%; background:var(--accent-lt); border-radius:4px 4px 0 0;
+  transition:height .5s ease; cursor:pointer; position:relative;
+}
+.spend-bar:hover { background:var(--accent); }
+.spend-bar-lbl { font-size:.68rem; color:var(--muted); }
+.spend-bar-val { font-size:.68rem; font-weight:600; color:var(--accent); }
+
+/* Sidebar widgets */
+.sw-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px; margin-bottom:14px; }
+.sw-title { font-family:var(--font-display); font-weight:700; font-size:.95rem; margin-bottom:14px; }
+
+/* Quick actions */
+.qa-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.qa-btn {
+  background:var(--bg); border:1.5px solid var(--border);
+  border-radius:10px; padding:14px 10px; text-align:center;
+  cursor:pointer; transition:var(--transition); font-size:.78rem; font-weight:600;
+}
+.qa-btn .qa-icon { font-size:1.3rem; margin-bottom:6px; }
+.qa-btn:hover { border-color:var(--accent); background:var(--accent-bg); color:var(--accent); }
+
+/* Saved destinations */
+.saved-item { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+.saved-item:last-child { border:none; }
+.saved-thumb { width:44px; height:44px; border-radius:8px; overflow:hidden; flex-shrink:0; }
+.saved-thumb img { width:100%; height:100%; object-fit:cover; }
+.saved-name { font-size:.85rem; font-weight:500; }
+.saved-price { font-size:.75rem; color:var(--muted); }
+.saved-heart { color:var(--red); cursor:pointer; margin-left:auto; }
+
+@media(max-width:900px) {
+  .dash-header { padding:24px 20px; }
+  .dash-body { padding:0 20px 40px; }
+  .stat-cards { grid-template-columns:1fr 1fr; }
+  .dash-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('../index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a onclick="goTo('../index.html')">Home</a></li>
+    <li><a class="active">Dashboard</a></li>
+    <li><a onclick="goTo('itinerary.html')">Itinerary</a></li>
+    <li><a onclick="goTo('profile.html')">Profile</a></li>
+  </ul>
+  <button class="nav-cta" onclick="goTo('../index.html')">+ New Trip</button>
+</nav>
+
+<div class="dash-header">
+  <div class="dh-inner anim-fade-up">
+    <div>
+      <div class="dh-greet">Good morning, Rehan! ☀️</div>
+      <div class="dh-sub">You have 1 upcoming trip · Bali in 70 days</div>
+    </div>
+    <button class="btn-primary" onclick="goTo('../index.html')">✈️ Plan New Trip</button>
+  </div>
+</div>
+
+<div class="dash-body">
+
+  <!-- STAT CARDS -->
+  <div class="stat-cards">
+    <div class="stat-card reveal">
+      <div class="sc-top">
+        <div class="sc-icon" style="background:var(--accent-lt)">✈️</div>
+        <span class="sc-trend trend-up">+3 ↑</span>
+      </div>
+      <div class="sc-val">12</div>
+      <div class="sc-lbl">Total Trips</div>
+    </div>
+    <div class="stat-card reveal delay-1">
+      <div class="sc-top">
+        <div class="sc-icon" style="background:var(--sky-lt)">🌍</div>
+        <span class="sc-trend trend-up">+2 ↑</span>
+      </div>
+      <div class="sc-val">8</div>
+      <div class="sc-lbl">Countries</div>
+    </div>
+    <div class="stat-card reveal delay-2">
+      <div class="sc-top">
+        <div class="sc-icon" style="background:var(--gold-lt)">💰</div>
+        <span class="sc-trend trend-up">₹42K</span>
+      </div>
+      <div class="sc-val">₹4.2L</div>
+      <div class="sc-lbl">Total Spent</div>
+    </div>
+    <div class="stat-card reveal delay-3">
+      <div class="sc-top">
+        <div class="sc-icon" style="background:var(--red-lt)">🏆</div>
+        <span class="sc-trend trend-up">4 New</span>
+      </div>
+      <div class="sc-val">11</div>
+      <div class="sc-lbl">Achievements</div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <!-- MAIN COLUMN -->
+    <div>
+
+      <!-- UPCOMING TRIP -->
+      <div class="upcoming-trip reveal">
+        <div class="ut-tag">🗓 Upcoming Trip</div>
+        <div class="ut-name">🏖️ Bali, Indonesia</div>
+        <div class="ut-info">Aug 15–20, 2026 · 5 nights · 2 travellers · IndiGo 6E-1234</div>
+        <div class="ut-days">⏳ 70 days to go!</div>
+        <div class="ut-actions">
+          <button class="ut-btn-white" onclick="goTo('itinerary.html')">View Itinerary</button>
+          <button class="ut-btn-ghost" onclick="goTo('packing.html')">🎒 Packing List</button>
+          <button class="ut-btn-ghost" onclick="openModal('shareModal')">🔗 Share</button>
+        </div>
+      </div>
+
+      <!-- SPENDING CHART -->
+      <div class="spend-card reveal">
+        <div class="al-head">
+          <div class="al-title">💰 Monthly Spending</div>
+          <select class="sort-select" style="font-size:.78rem;padding:5px 10px">
+            <option>Last 6 months</option>
+            <option>This year</option>
+          </select>
+        </div>
+        <div class="spend-bars" id="spendBars">
+          <div class="spend-bar-wrap"><div class="spend-bar" style="height:40%"></div><div class="spend-bar-lbl">Feb</div></div>
+          <div class="spend-bar-wrap"><div class="spend-bar" style="height:65%"></div><div class="spend-bar-lbl">Mar</div></div>
+          <div class="spend-bar-wrap"><div class="spend-bar" style="height:30%"></div><div class="spend-bar-lbl">Apr</div></div>
+          <div class="spend-bar-wrap"><div class="spend-bar" style="height:85%"></div><div class="spend-bar-lbl">May</div></div>
+          <div class="spend-bar-wrap"><div class="spend-bar" style="height:50%"></div><div class="spend-bar-lbl">Jun</div></div>
+          <div class="spend-bar-wrap"><div class="spend-bar" style="height:100%;background:var(--accent)"></div><div class="spend-bar-lbl" style="color:var(--accent);font-weight:700">Jul</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)">
+          <span>₹0</span><span>₹42,000 this month</span>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY -->
+      <div class="activity-list reveal">
+        <div class="al-head">
+          <div class="al-title">🕐 Recent Activity</div>
+          <span class="section-link">See all</span>
+        </div>
+        <div class="al-item">
+          <div class="al-dot" style="background:var(--accent-lt)">🤖</div>
+          <div class="al-info"><div class="al-action">AI generated Bali itinerary</div><div class="al-time">2 hours ago</div></div>
+          <div class="al-meta">5 days · 18 activities</div>
+        </div>
+        <div class="al-item">
+          <div class="al-dot" style="background:var(--sky-lt)">✈️</div>
+          <div class="al-info"><div class="al-action">Flight booked · BOM → DPS</div><div class="al-time">Yesterday</div></div>
+          <div class="al-meta">IndiGo · ₹14,200</div>
+        </div>
+        <div class="al-item">
+          <div class="al-dot" style="background:var(--gold-lt)">🏨</div>
+          <div class="al-info"><div class="al-action">Hotel saved · The Layar Villa</div><div class="al-time">2 days ago</div></div>
+          <div class="al-meta">Seminyak · ₹2,400/night</div>
+        </div>
+        <div class="al-item">
+          <div class="al-dot" style="background:var(--red-lt)">⭐</div>
+          <div class="al-info"><div class="al-action">Review posted · Paris trip</div><div class="al-time">1 week ago</div></div>
+          <div class="al-meta">★★★★★ 5 stars</div>
+        </div>
+        <div class="al-item">
+          <div class="al-dot" style="background:var(--accent-lt)">🎒</div>
+          <div class="al-info"><div class="al-action">Packing list updated · 14/23 packed</div><div class="al-time">3 days ago</div></div>
+          <div class="al-meta">Bali · 60% complete</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="sw-card reveal">
+        <div class="sw-title">⚡ Quick Actions</div>
+        <div class="qa-grid">
+          <div class="qa-btn" onclick="goTo('../index.html')"><div class="qa-icon">✈️</div>New Trip</div>
+          <div class="qa-btn" onclick="goTo('flights.html')"><div class="qa-icon">🔍</div>Find Flights</div>
+          <div class="qa-btn" onclick="goTo('hotels.html')"><div class="qa-icon">🏨</div>Hotels</div>
+          <div class="qa-btn" onclick="goTo('packing.html')"><div class="qa-icon">🎒</div>Packing</div>
+          <div class="qa-btn" onclick="goTo('chat.html')"><div class="qa-icon">🤖</div>AI Chat</div>
+          <div class="qa-btn" onclick="goTo('profile.html')"><div class="qa-icon">👤</div>Profile</div>
+        </div>
+      </div>
+
+      <!-- AI TIP -->
+      <div class="ai-tip reveal" style="margin-bottom:14px">
+        <span style="font-size:1.1rem">🤖</span>
+        <div>
+          <strong style="display:block;font-size:.85rem;margin-bottom:3px;color:var(--accent)">AI Insight</strong>
+          <p style="font-size:.8rem;color:var(--accent)">Flights to Bali are 18% cheaper on Tuesdays. Consider changing your Aug 15 flight to save ₹2,400!</p>
+        </div>
+      </div>
+
+      <!-- SAVED PLACES -->
+      <div class="sw-card reveal">
+        <div class="sw-title">❤️ Saved Places</div>
+        <div class="saved-item">
+          <div class="saved-thumb"><img data-unsplash="bali temple" data-w="88" data-h="88" alt="Bali"/></div>
+          <div><div class="saved-name">Bali, Indonesia</div><div class="saved-price">From ₹42,000</div></div>
+          <span class="saved-heart" onclick="showToast('💔 Removed from saved')">❤️</span>
+        </div>
+        <div class="saved-item">
+          <div class="saved-thumb"><img data-unsplash="santorini greece" data-w="88" data-h="88" alt="Santorini"/></div>
+          <div><div class="saved-name">Santorini, Greece</div><div class="saved-price">From ₹1,20,000</div></div>
+          <span class="saved-heart" onclick="showToast('💔 Removed from saved')">❤️</span>
+        </div>
+        <div class="saved-item">
+          <div class="saved-thumb"><img data-unsplash="maldives beach" data-w="88" data-h="88" alt="Maldives"/></div>
+          <div><div class="saved-name">Maldives</div><div class="saved-price">From ₹95,000</div></div>
+          <span class="saved-heart" onclick="showToast('💔 Removed from saved')">❤️</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🔗 Share Bali Trip</div>
+      <button class="modal-close" onclick="closeModal('shareModal')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn-primary" onclick="showToast('🔗 Link copied!');closeModal('shareModal')">🔗 Copy Link</button>
+      <button class="btn-ghost"   onclick="showToast('💬 Shared to WhatsApp!');closeModal('shareModal')">💬 WhatsApp</button>
+      <button class="btn-ghost"   onclick="showToast('📧 Email sent!');closeModal('shareModal')">📧 Email</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">TripGenius</div>
+    <div class="footer-links">
+      <a onclick="goTo('../index.html')">Home</a>
+      <a onclick="goTo('profile.html')">Profile</a>
+    </div>
+    <div class="footer-copy">© 2026 TripGenius</div>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Reviews — TripGenius</title>
+<link rel="stylesheet" href="../style.css"/>
+<style>
+.reviews-hero { background:var(--white); border-bottom:1px solid var(--border); padding:40px 48px; }
+.rh-inner { max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+.rh-left h1 { font-family:var(--font-display); font-size:2rem; font-weight:700; margin-bottom:6px; }
+.rh-left p  { font-size:.88rem; color:var(--muted); }
+
+/* Overall rating */
+.overall-rating {
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:var(--radius-lg); padding:24px 32px;
+  display:flex; align-items:center; gap:28px; color:#fff; flex-shrink:0;
+}
+.or-score { text-align:center; }
+.or-num { font-family:var(--font-display); font-size:4rem; font-weight:700; line-height:1; }
+.or-stars { font-size:1.2rem; margin:4px 0; }
+.or-count { font-size:.78rem; opacity:.8; }
+.or-bars  { display:flex; flex-direction:column; gap:6px; }
+.or-bar-row { display:flex; align-items:center; gap:8px; font-size:.75rem; opacity:.9; }
+.or-bar-track { width:120px; height:5px; background:rgba(255,255,255,.25); border-radius:3px; }
+.or-bar-fill  { height:100%; background:#fff; border-radius:3px; }
+
+/* Body */
+.reviews-body { max-width:1100px; margin:32px auto; padding:0 48px 60px; display:grid; grid-template-columns:1fr 300px; gap:28px; }
+
+/* Review card */
+.review-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:22px; margin-bottom:16px; transition:var(--transition);
+}
+.review-card:hover { box-shadow:var(--shadow); }
+.rc-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px; }
+.rc-user { display:flex; align-items:center; gap:12px; }
+.rc-avatar { width:46px; height:46px; border-radius:50%; overflow:hidden; flex-shrink:0; }
+.rc-avatar img { width:100%; height:100%; object-fit:cover; }
+.rc-name  { font-weight:700; font-size:.92rem; margin-bottom:2px; }
+.rc-meta  { font-size:.75rem; color:var(--muted); }
+.rc-right { text-align:right; }
+.rc-stars { color:var(--gold); font-size:.9rem; }
+.rc-date  { font-size:.72rem; color:var(--muted); margin-top:2px; }
+.rc-dest  { display:inline-flex; align-items:center; gap:5px; background:var(--accent-bg); color:var(--accent); font-size:.72rem; font-weight:600; padding:3px 10px; border-radius:20px; margin-bottom:10px; }
+.rc-title { font-weight:700; font-size:.95rem; margin-bottom:6px; }
+.rc-text  { font-size:.85rem; color:var(--muted); line-height:1.7; }
+.rc-footer { display:flex; align-items:center; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+.rc-tags  { display:flex; gap:6px; flex-wrap:wrap; }
+.rc-tag   { font-size:.7rem; background:var(--bg2); padding:3px 9px; border-radius:6px; color:var(--muted); }
+.rc-helpful { font-size:.78rem; color:var(--muted); display:flex; align-items:center; gap:8px; }
+.helpful-btn { background:none; border:1px solid var(--border); border-radius:6px; padding:4px 10px; font-size:.75rem; cursor:pointer; transition:var(--transition); font-family:var(--font-body); }
+.helpful-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+/* Photos grid */
+.review-photos { display:flex; gap:6px; margin-top:12px; }
+.rp-img { width:72px; height:72px; border-radius:8px; overflow:hidden; cursor:pointer; flex-shrink:0; }
+.rp-img img { width:100%; height:100%; object-fit:cover; transition:transform .3s; }
+.rp-img:hover img { transform:scale(1.1); }
+
+/* Sidebar */
+.sw-card2 { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px; margin-bottom:14px; }
+.sw-title2 { font-family:var(--font-display); font-weight:700; font-size:1rem; margin-bottom:14px; }
+
+/* Category ratings */
+.cat-rating { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:.82rem; }
+.cat-name  { width:90px; color:var(--muted); }
+.cat-bar   { flex:1; height:6px; background:var(--bg2); border-radius:3px; overflow:hidden; }
+.cat-fill  { height:100%; background:var(--accent); border-radius:3px; }
+.cat-score { font-weight:700; font-size:.82rem; min-width:28px; text-align:right; }
+
+/* Write review */
+.write-review { background:var(--white); border:1.5px dashed var(--border2); border-radius:var(--radius-lg); padding:24px; text-align:center; cursor:pointer; transition:var(--transition); margin-bottom:16px; }
+.write-review:hover { border-color:var(--accent); background:var(--accent-bg); }
+.wr-icon { font-size:2rem; margin-bottom:8px; }
+.wr-title { font-weight:700; font-size:.95rem; margin-bottom:4px; }
+.wr-sub   { font-size:.78rem; color:var(--muted); }
+
+/* Star selector in modal */
+.star-selector { display:flex; gap:8px; justify-content:center; margin:16px 0; }
+.star-btn { font-size:2rem; cursor:pointer; transition:transform .15s; filter:grayscale(1); }
+.star-btn.lit { filter:none; transform:scale(1.2); }
+
+@media(max-width:900px) {
+  .reviews-hero { padding:28px 20px; }
+  .rh-inner { flex-direction:column; gap:20px; align-items:flex-start; }
+  .reviews-body { grid-template-columns:1fr; padding:0 20px 40px; }
+  .or-bars { display:none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('../index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a onclick="goTo('../index.html')">Home</a></li>
+    <li><a onclick="goTo('dashboard.html')">Dashboard</a></li>
+    <li><a class="active">Reviews</a></li>
+    <li><a onclick="goTo('profile.html')">Profile</a></li>
+  </ul>
+  <button class="nav-cta" onclick="openModal('writeModal')">✍️ Write Review</button>
+</nav>
+
+<!-- HERO -->
+<div class="reviews-hero">
+  <div class="rh-inner anim-fade-up">
+    <div class="rh-left">
+      <h1>⭐ Reviews & Ratings</h1>
+      <p>Real experiences from 50,000+ TripGenius travellers worldwide</p>
+      <div style="display:flex;gap:8px;margin-top:16px" data-chip-group>
+        <div class="chip on">All Destinations</div>
+        <div class="chip">🏖️ Beach</div>
+        <div class="chip">🏙️ City</div>
+        <div class="chip">🏔️ Adventure</div>
+        <div class="chip">🍽️ Food</div>
+      </div>
+    </div>
+    <div class="overall-rating">
+      <div class="or-score">
+        <div class="or-num">4.8</div>
+        <div class="or-stars">★★★★★</div>
+        <div class="or-count">12,847 reviews</div>
+      </div>
+      <div class="or-bars">
+        <div class="or-bar-row">5★ <div class="or-bar-track"><div class="or-bar-fill" style="width:78%"></div></div> 78%</div>
+        <div class="or-bar-row">4★ <div class="or-bar-track"><div class="or-bar-fill" style="width:15%"></div></div> 15%</div>
+        <div class="or-bar-row">3★ <div class="or-bar-track"><div class="or-bar-fill" style="width:5%"></div></div> 5%</div>
+        <div class="or-bar-row">2★ <div class="or-bar-track"><div class="or-bar-fill" style="width:2%"></div></div> 2%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="reviews-body">
+  <!-- REVIEWS LIST -->
+  <div>
+
+    <div class="review-card reveal">
+      <div class="rc-head">
+        <div class="rc-user">
+          <div class="rc-avatar"><img data-unsplash="woman smiling portrait" data-w="92" data-h="92" alt="User"/></div>
+          <div><div class="rc-name">Priya Sharma</div><div class="rc-meta">Mumbai · 12 trips on TripGenius</div></div>
+        </div>
+        <div class="rc-right"><div class="rc-stars">★★★★★</div><div class="rc-date">June 28, 2026</div></div>
+      </div>
+      <div class="rc-dest">🏖️ Bali, Indonesia · 5 Days</div>
+      <div class="rc-title">"The AI itinerary was absolutely perfect!"</div>
+      <div class="rc-text">TripGenius planned every single detail of our Bali trip. The AI suggested the perfect time to visit each temple, picked restaurants we never would have found ourselves, and even warned us about the monkey forest bag-snatching! Saved us so much research time. The packing list was super detailed too. Highly recommend!</div>
+      <div class="review-photos">
+        <div class="rp-img"><img data-unsplash="bali temple" data-w="144" data-h="144" alt="Bali"/></div>
+        <div class="rp-img"><img data-unsplash="bali rice terrace" data-w="144" data-h="144" alt="Bali"/></div>
+        <div class="rp-img"><img data-unsplash="bali beach sunset" data-w="144" data-h="144" alt="Bali"/></div>
+      </div>
+      <div class="rc-footer">
+        <div class="rc-tags"><span class="rc-tag">AI Itinerary</span><span class="rc-tag">Budget Trip</span><span class="rc-tag">Solo Female</span></div>
+        <div class="rc-helpful">Helpful? <button class="helpful-btn" onclick="this.textContent='👍 42'">👍 41</button></div>
+      </div>
+    </div>
+
+    <div class="review-card reveal delay-1">
+      <div class="rc-head">
+        <div class="rc-user">
+          <div class="rc-avatar"><img data-unsplash="man professional portrait" data-w="92" data-h="92" alt="User"/></div>
+          <div><div class="rc-name">Rahul Verma</div><div class="rc-meta">Delhi · 8 trips on TripGenius</div></div>
+        </div>
+        <div class="rc-right"><div class="rc-stars">★★★★★</div><div class="rc-date">May 15, 2026</div></div>
+      </div>
+      <div class="rc-dest">🗼 Paris, France · 7 Days</div>
+      <div class="rc-title">"Best travel app I've ever used — period."</div>
+      <div class="rc-text">Used TripGenius for our Paris honeymoon and it was incredible. The AI recommended hidden gems we'd never find on Google — a tiny café near Montmartre, a secret viewpoint better than the Eiffel Tower, and even helped us book a last-minute restaurant reservation. The currency converter saved us from bad exchange rates too!</div>
+      <div class="review-photos">
+        <div class="rp-img"><img data-unsplash="paris eiffel tower night" data-w="144" data-h="144" alt="Paris"/></div>
+        <div class="rp-img"><img data-unsplash="paris cafe street" data-w="144" data-h="144" alt="Paris"/></div>
+      </div>
+      <div class="rc-footer">
+        <div class="rc-tags"><span class="rc-tag">Honeymoon</span><span class="rc-tag">Luxury</span><span class="rc-tag">AI Itinerary</span></div>
+        <div class="rc-helpful">Helpful? <button class="helpful-btn" onclick="this.textContent='👍 28'">👍 27</button></div>
+      </div>
+    </div>
+
+    <div class="review-card reveal delay-2">
+      <div class="rc-head">
+        <div class="rc-user">
+          <div class="rc-avatar"><img data-unsplash="young woman laughing" data-w="92" data-h="92" alt="User"/></div>
+          <div><div class="rc-name">Aisha Khan</div><div class="rc-meta">Hyderabad · 5 trips</div></div>
+        </div>
+        <div class="rc-right"><div class="rc-stars">★★★★☆</div><div class="rc-date">April 2, 2026</div></div>
+      </div>
+      <div class="rc-dest">🏯 Kyoto, Japan · 10 Days</div>
+      <div class="rc-title">"Incredible detail, saved hours of planning!"</div>
+      <div class="rc-text">The Kyoto itinerary AI generated was incredibly detailed — it even scheduled us to visit Fushimi Inari at 6 AM to beat the crowds. Amazing tip! The packing list for winter Japan was spot-on too. Only giving 4 stars because the hotel recommendations were slightly above our budget, but the AI chat helped us find alternatives quickly.</div>
+      <div class="rc-footer">
+        <div class="rc-tags"><span class="rc-tag">Family Trip</span><span class="rc-tag">Culture</span><span class="rc-tag">Winter</span></div>
+        <div class="rc-helpful">Helpful? <button class="helpful-btn" onclick="this.textContent='👍 19'">👍 18</button></div>
+      </div>
+    </div>
+
+    <div class="review-card reveal delay-3">
+      <div class="rc-head">
+        <div class="rc-user">
+          <div class="rc-avatar"><img data-unsplash="man travel blogger" data-w="92" data-h="92" alt="User"/></div>
+          <div><div class="rc-name">Arjun Mehta</div><div class="rc-meta">Bangalore · 20 trips</div></div>
+        </div>
+        <div class="rc-right"><div class="rc-stars">★★★★★</div><div class="rc-date">March 10, 2026</div></div>
+      </div>
+      <div class="rc-dest">🏙️ Dubai, UAE · 4 Days</div>
+      <div class="rc-title">"The AI chat is a game changer!"</div>
+      <div class="rc-text">I travel a lot for work and TripGenius has become my go-to. The AI chat answered all my Dubai questions — visa, currency, dress code, best areas to stay. It even helped me plan a last-minute desert safari. The flight search found me a deal ₹8,000 cheaper than what I found on other sites. Absolutely worth it!</div>
+      <div class="review-photos">
+        <div class="rp-img"><img data-unsplash="dubai skyline burj khalifa" data-w="144" data-h="144" alt="Dubai"/></div>
+        <div class="rp-img"><img data-unsplash="dubai desert safari" data-w="144" data-h="144" alt="Dubai"/></div>
+        <div class="rp-img"><img data-unsplash="dubai marina" data-w="144" data-h="144" alt="Dubai"/></div>
+      </div>
+      <div class="rc-footer">
+        <div class="rc-tags"><span class="rc-tag">Business</span><span class="rc-tag">Luxury</span><span class="rc-tag">Solo</span></div>
+        <div class="rc-helpful">Helpful? <button class="helpful-btn" onclick="this.textContent='👍 35'">👍 34</button></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div>
+
+    <!-- Write review CTA -->
+    <div class="write-review reveal" onclick="openModal('writeModal')">
+      <div class="wr-icon">✍️</div>
+      <div class="wr-title">Share Your Experience</div>
+      <div class="wr-sub">Help fellow travellers by writing a review</div>
+    </div>
+
+    <!-- Category ratings -->
+    <div class="sw-card2 reveal">
+      <div class="sw-title2">📊 Rating Breakdown</div>
+      <div class="cat-rating"><div class="cat-name">AI Accuracy</div><div class="cat-bar"><div class="cat-fill" style="width:96%"></div></div><div class="cat-score">4.9</div></div>
+      <div class="cat-rating"><div class="cat-name">Hotels</div><div class="cat-bar"><div class="cat-fill" style="width:90%"></div></div><div class="cat-score">4.7</div></div>
+      <div class="cat-rating"><div class="cat-name">Flights</div><div class="cat-bar"><div class="cat-fill" style="width:86%"></div></div><div class="cat-score">4.5</div></div>
+      <div class="cat-rating"><div class="cat-name">Packing AI</div><div class="cat-bar"><div class="cat-fill" style="width:94%"></div></div><div class="cat-score">4.8</div></div>
+      <div class="cat-rating"><div class="cat-name">Budget Tips</div><div class="cat-bar"><div class="cat-fill" style="width:92%"></div></div><div class="cat-score">4.8</div></div>
+    </div>
+
+    <!-- Top destinations reviewed -->
+    <div class="sw-card2 reveal">
+      <div class="sw-title2">🌍 Most Reviewed</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:.85rem">
+          <span style="font-size:1.2rem">🏖️</span>
+          <div style="flex:1"><div style="font-weight:600">Bali, Indonesia</div><div style="font-size:.72rem;color:var(--muted)">★★★★★ · 3,241 reviews</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:.85rem">
+          <span style="font-size:1.2rem">🗼</span>
+          <div style="flex:1"><div style="font-weight:600">Paris, France</div><div style="font-size:.72rem;color:var(--muted)">★★★★★ · 2,876 reviews</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:.85rem">
+          <span style="font-size:1.2rem">🏯</span>
+          <div style="flex:1"><div style="font-weight:600">Kyoto, Japan</div><div style="font-size:.72rem;color:var(--muted)">★★★★★ · 1,654 reviews</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:.85rem">
+          <span style="font-size:1.2rem">🏙️</span>
+          <div style="flex:1"><div style="font-weight:600">Dubai, UAE</div><div style="font-size:.72rem;color:var(--muted)">★★★★☆ · 1,432 reviews</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- WRITE REVIEW MODAL -->
+<div class="modal-overlay" id="writeModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">✍️ Write a Review</div>
+      <button class="modal-close" onclick="closeModal('writeModal')">✕</button>
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label class="field-label">Destination</label>
+      <select class="field-input">
+        <option>🏖️ Bali, Indonesia</option>
+        <option>🗼 Paris, France</option>
+        <option>🏯 Kyoto, Japan</option>
+        <option>🏙️ Dubai, UAE</option>
+      </select>
+    </div>
+    <div style="text-align:center;margin-bottom:14px">
+      <label class="field-label" style="text-align:left;display:block">Your Rating</label>
+      <div class="star-selector" id="starSelector">
+        <span class="star-btn" onclick="setRating(1)">⭐</span>
+        <span class="star-btn" onclick="setRating(2)">⭐</span>
+        <span class="star-btn" onclick="setRating(3)">⭐</span>
+        <span class="star-btn" onclick="setRating(4)">⭐</span>
+        <span class="star-btn" onclick="setRating(5)">⭐</span>
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <label class="field-label">Review Title</label>
+      <input class="field-input" type="text" placeholder="Summarise your experience..."/>
+    </div>
+    <div style="margin-bottom:20px">
+      <label class="field-label">Your Review</label>
+      <textarea class="field-input" rows="4" placeholder="Share what you loved, tips for others, what the AI helped with..."></textarea>
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="submitReview()">Submit Review ⭐</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">TripGenius</div>
+    <div class="footer-links">
+      <a onclick="goTo('../index.html')">Home</a>
+      <a onclick="goTo('dashboard.html')">Dashboard</a>
+    </div>
+    <div class="footer-copy">© 2026 TripGenius</div>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script>
+let rating = 0;
+function setRating(n) {
+  rating = n;
+  document.querySelectorAll('.star-btn').forEach((s,i) => {
+    s.classList.toggle('lit', i < n);
+    s.style.filter = i < n ? 'none' : 'grayscale(1)';
+  });
+}
+function submitReview() {
+  if (!rating) { showToast('⭐ Please select a rating!'); return; }
+  closeModal('writeModal');
+  showToast('🎉 Review submitted! Thank you!');
+  rating = 0;
+}
+</script>
+</body>
+</html>

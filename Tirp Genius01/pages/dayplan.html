@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Day Plan — TripGenius</title>
+<link rel="stylesheet" href="../style.css"/>
+<style>
+.dp-header {
+  background: var(--white); border-bottom: 1px solid var(--border); padding: 32px 48px;
+}
+.dp-meta { max-width: 1100px; margin: 0 auto; }
+.dp-top  { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.dp-title { font-family: var(--font-display); font-size: 2rem; font-weight: 700; margin-bottom: 5px; }
+.dp-sub   { font-size: .88rem; color: var(--muted); }
+.dp-actions { display: flex; gap: 9px; flex-shrink: 0; }
+.dp-btn {
+  padding: 9px 18px; border-radius: 9px; font-size: .83rem; font-weight: 600;
+  border: 1.5px solid var(--border); background: var(--white);
+  cursor: pointer; transition: var(--transition);
+}
+.dp-btn:hover { border-color: var(--accent); color: var(--accent); }
+.dp-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.dp-btn.primary:hover { background: var(--accent2); }
+
+/* Day tabs */
+.day-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.day-tab {
+  padding: 9px 20px; border-radius: 9px; border: 1.5px solid var(--border);
+  background: var(--white); font-size: .82rem; font-weight: 600; color: var(--muted);
+  cursor: pointer; transition: var(--transition); white-space: nowrap; flex-shrink: 0;
+}
+.day-tab:hover { border-color: var(--accent); color: var(--accent); }
+.day-tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Body */
+.dp-body { max-width: 1100px; margin: 32px auto; padding: 0 48px 60px; display: grid; grid-template-columns: 1fr 300px; gap: 28px; }
+
+/* Hero image */
+.day-hero { height: 220px; border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 24px; position: relative; }
+.day-hero img { width: 100%; height: 100%; object-fit: cover; }
+.day-hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.6), transparent);
+  display: flex; align-items: flex-end; padding: 18px 20px;
+}
+.day-hero-text h3 { font-family: var(--font-display); font-size: 1.4rem; color: #fff; font-weight: 700; }
+.day-hero-text p  { font-size: .78rem; color: rgba(255,255,255,.8); }
+
+/* Timeline */
+.timeline { position: relative; padding-left: 32px; }
+.timeline::before {
+  content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+  width: 2px; background: var(--border); border-radius: 1px;
+}
+
+.tl-item { position: relative; margin-bottom: 20px; animation: fadeUp .4s ease both; }
+.tl-dot {
+  position: absolute; left: -32px; top: 6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 3px solid var(--white); display: grid; place-items: center;
+  font-size: .55rem; font-weight: 700; color: #fff; flex-shrink: 0;
+  box-shadow: 0 0 0 2px var(--border);
+}
+.dot-food      { background: var(--gold);   box-shadow: 0 0 0 2px var(--gold); }
+.dot-sight     { background: var(--sky);    box-shadow: 0 0 0 2px var(--sky); }
+.dot-stay      { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.dot-transport { background: var(--muted2); box-shadow: 0 0 0 2px var(--muted2); }
+
+.tl-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px;
+  cursor: pointer; transition: var(--transition);
+}
+.tl-card:hover { box-shadow: var(--shadow); border-color: var(--border2); transform: translateX(4px); }
+
+.tl-time { font-size: .72rem; color: var(--muted); font-weight: 600; letter-spacing: .5px; margin-bottom: 5px; }
+.tl-name { font-weight: 700; font-size: .95rem; margin-bottom: 4px; }
+.tl-desc { font-size: .82rem; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+.tl-meta { display: flex; gap: 14px; font-size: .75rem; color: var(--muted); flex-wrap: wrap; }
+.tl-meta span { display: flex; align-items: center; gap: 4px; }
+.tl-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.tl-tag  { font-size: .68rem; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+.tag-food      { background: var(--gold-lt);   color: #9a6f0a; }
+.tag-sight     { background: var(--sky-lt);    color: #2563a8; }
+.tag-stay      { background: var(--accent-lt); color: var(--accent); }
+.tag-transport { background: var(--bg2);       color: var(--muted); }
+
+/* Sidebar */
+.sidebar-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+.sc-title { font-family: var(--font-display); font-weight: 700; font-size: 1rem; margin-bottom: 14px; }
+
+/* Map box */
+.map-box {
+  background: linear-gradient(135deg, #e8f4f8, #c8e8f0);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  height: 200px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px;
+  color: var(--muted); cursor: pointer; transition: var(--transition);
+  margin-bottom: 16px;
+}
+.map-box:hover { background: linear-gradient(135deg,#d8ecf4,#b8dce8); }
+.map-box .mi { font-size: 2.5rem; }
+.map-box p { font-size: .85rem; font-weight: 500; }
+.map-box span { font-size: .72rem; }
+
+/* Day summary */
+.sum-row { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 9px; }
+.sum-row .lbl { color: var(--muted); }
+.sum-row .val { font-weight: 600; }
+
+/* Transport list */
+.transport-item { display: flex; justify-content: space-between; font-size: .82rem; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.transport-item:last-child { border: none; }
+
+@media(max-width:900px) {
+  .dp-header { padding: 24px 20px; }
+  .dp-body { grid-template-columns: 1fr; padding: 0 20px 40px; }
+  .dp-top { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('../index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a onclick="goTo('../index.html')">Home</a></li>
+    <li><a onclick="goTo('itinerary.html')">Itinerary</a></li>
+    <li><a class="active">Day Plan</a></li>
+    <li><a onclick="goTo('packing.html')">Packing</a></li>
+    <li><a onclick="goTo('profile.html')">Profile</a></li>
+  </ul>
+  <button class="nav-cta" onclick="goTo('packing.html')">Packing List →</button>
+</nav>
+
+<!-- HEADER -->
+<div class="dp-header">
+  <div class="dp-meta anim-fade-up">
+    <div class="dp-top">
+      <div>
+        <div class="dp-title">📅 Day-by-Day Plan</div>
+        <div class="dp-sub">Bali, Indonesia · Aug 15–20, 2026 · AI-generated schedule · 2 travellers</div>
+      </div>
+      <div class="dp-actions">
+        <button class="dp-btn" onclick="openModal('shareModal')">🔗 Share</button>
+        <button class="dp-btn" onclick="goTo('itinerary.html')">📋 Full Itinerary</button>
+        <button class="dp-btn primary" onclick="showToast('📄 PDF downloading...')">⬇ Download</button>
+      </div>
+    </div>
+    <div class="day-tabs" id="dayTabs">
+      <div class="day-tab on"  onclick="switchDay(0,this)">Day 1 · Arrival</div>
+      <div class="day-tab"     onclick="switchDay(1,this)">Day 2 · Ubud</div>
+      <div class="day-tab"     onclick="switchDay(2,this)">Day 3 · Temples</div>
+      <div class="day-tab"     onclick="switchDay(3,this)">Day 4 · Beach</div>
+      <div class="day-tab"     onclick="switchDay(4,this)">Day 5 · Departure</div>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="dp-body">
+
+  <!-- TIMELINE COLUMN -->
+  <div>
+
+    <!-- DAY HERO IMAGE -->
+    <div class="day-hero reveal" id="dayHero">
+      <img id="dayHeroImg" data-unsplash="bali seminyak beach sunset" data-w="900" data-h="440" alt="Day"/>
+      <div class="day-hero-overlay">
+        <div class="day-hero-text">
+          <h3 id="dayHeroTitle">Day 1 — Arrival & Seminyak</h3>
+          <p id="dayHeroSub">Aug 15, Saturday · Easy day · 6 activities</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="timeline" id="timeline">
+      <!-- Filled by JS -->
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div>
+
+    <!-- MAP -->
+    <div class="map-box reveal" onclick="showToast('🗺️ Opening map...')">
+      <div class="mi">🗺️</div>
+      <p id="mapLabel">Seminyak, Bali</p>
+      <span>All Day 1 locations pinned</span>
+    </div>
+
+    <!-- DAY SUMMARY -->
+    <div class="sidebar-card reveal">
+      <div class="sc-title" id="summaryTitle">📊 Day 1 Summary</div>
+      <div class="sum-row"><span class="lbl">Activities</span><span class="val" id="sumActivities">6</span></div>
+      <div class="sum-row"><span class="lbl">Walking</span><span class="val" id="sumWalking">~3 km</span></div>
+      <div class="sum-row"><span class="lbl">Day Budget</span><span class="val" id="sumBudget">₹4,200</span></div>
+      <div class="sum-row"><span class="lbl">Difficulty</span><span class="val" id="sumDiff" style="color:var(--accent)">Easy 😊</span></div>
+    </div>
+
+    <!-- AI TIP -->
+    <div class="ai-tip reveal" id="aiTipBox">
+      <span style="font-size:1.1rem">🤖</span>
+      <p id="aiTipText" style="font-size:.8rem;color:var(--accent);line-height:1.5">
+        <strong>AI Tip for Day 1:</strong> Carry small Indonesian Rupiah bills for street food and tips. ATMs at airport charge high fees — exchange money beforehand!
+      </p>
+    </div>
+
+    <!-- TRANSPORT -->
+    <div class="sidebar-card reveal">
+      <div class="sc-title" id="transportTitle">🚌 Day 1 Transport</div>
+      <div id="transportList">
+        <div class="transport-item"><span>✈️ Airport → Hotel</span><span style="font-weight:600">Taxi ₹400</span></div>
+        <div class="transport-item"><span>🚶 Hotel → Beach</span><span style="font-weight:600">Walk 10 min</span></div>
+        <div class="transport-item"><span>🚗 Evening transfers</span><span style="font-weight:600">Grab ₹200</span></div>
+      </div>
+    </div>
+
+    <!-- QUICK NAV -->
+    <div class="sidebar-card reveal">
+      <div class="sc-title">🔗 Quick Links</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn-outline-sm" style="text-align:left" onclick="goTo('flights.html')">✈️ View Flights</button>
+        <button class="btn-outline-sm" style="text-align:left" onclick="goTo('hotels.html')">🏨 View Hotels</button>
+        <button class="btn-outline-sm" style="text-align:left" onclick="goTo('activities.html')">🎟️ Book Activities</button>
+        <button class="btn-outline-sm" style="text-align:left" onclick="goTo('packing.html')">🎒 Packing List</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🔗 Share Day Plan</div>
+      <button class="modal-close" onclick="closeModal('shareModal')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn-primary" onclick="navigator.clipboard.writeText(window.location.href);showToast('🔗 Link copied!');closeModal('shareModal')">🔗 Copy Link</button>
+      <button class="btn-ghost" onclick="showToast('💬 Shared to WhatsApp!');closeModal('shareModal')">💬 WhatsApp</button>
+      <button class="btn-ghost" onclick="showToast('📧 Email sent!');closeModal('shareModal')">📧 Email</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">TripGenius</div>
+    <div class="footer-links">
+      <a onclick="goTo('../index.html')">Home</a>
+      <a onclick="goTo('itinerary.html')">Itinerary</a>
+      <a onclick="goTo('packing.html')">Packing</a>
+    </div>
+    <div class="footer-copy">© 2026 TripGenius</div>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script>
+const DAYS = [
+  {
+    title: 'Day 1 — Arrival & Seminyak', sub: 'Aug 15, Saturday · Easy day · 6 activities',
+    hero: 'bali seminyak beach sunset', map: 'Seminyak, Bali',
+    summary: { activities: 6, walking: '~3 km', budget: '₹4,200', diff: 'Easy 😊' },
+    tip: '<strong>AI Tip for Day 1:</strong> Carry small Rupiah bills for street food. ATMs at airport charge high fees — exchange money beforehand!',
+    transport: [
+      ['✈️ Airport → Hotel','Taxi ₹400'],
+      ['🚶 Hotel → Beach','Walk 10 min'],
+      ['🚗 Evening','Grab ₹200'],
+    ],
+    events: [
+      { time:'10:00 AM', dot:'dot-transport', name:'✈️ Arrive at Ngurah Rai Airport', desc:'Clear immigration, pick up luggage. Pre-booked Bluebird taxi to Seminyak (~45 min). Look for pre-paid taxi counters to avoid overcharging.', tags:['transport'], meta:['⏱ 1.5 hrs','🚖 Transport','💰 ₹400'] },
+      { time:'12:30 PM', dot:'dot-stay',      name:'🏨 Check-in: The Layar Villa',    desc:'Check-in, freshen up, take a dip in your private pool. Room service available. Perfect time to rest after the flight.', tags:['stay'], meta:['⏱ 2 hrs','🏨 Hotel','💰 Included'] },
+      { time:'3:00 PM',  dot:'dot-food',      name:'🥤 Lunch at Petitenget',          desc:'Famous beachfront café. Must-try: Babi Guling (suckling pig) and fresh coconut water. Casual, relaxed atmosphere.', tags:['food'], meta:['⏱ 1 hr','🍽️ Food','💰 ₹1,200'] },
+      { time:'5:00 PM',  dot:'dot-sight',     name:'🌊 Seminyak Beach Walk',          desc:'Stroll along Seminyak Beach. Browse local surf shops. Watch local fishermen return with their catch. Completely free!', tags:['sight'], meta:['⏱ 1.5 hrs','🏖️ Sightseeing','💰 Free'] },
+      { time:'6:30 PM',  dot:'dot-sight',     name:'🌅 Sunset at Pura Petitenget',   desc:'Iconic Balinese sunset temple. Best spot on the island. Arrive 30 min early for the best view. Sarong required.', tags:['sight'], meta:['⏱ 1 hr','📸 Photo Stop','💰 Free'] },
+      { time:'8:00 PM',  dot:'dot-food',      name:'🍽️ Dinner at Métis Restaurant',  desc:"French-Balinese fine dining. Romantic garden setting. Try the Balinese grilled fish with lemongrass. Reservation recommended.", tags:['food'], meta:['⏱ 2 hrs','🍷 Fine Dining','💰 ₹2,000'] },
+    ]
+  },
+  {
+    title: 'Day 2 — Ubud & Rice Terraces', sub: 'Aug 16, Sunday · Moderate · 5 activities',
+    hero: 'bali ubud rice terraces green', map: 'Ubud, Bali',
+    summary: { activities: 5, walking: '~6 km', budget: '₹3,800', diff: 'Moderate 🥾' },
+    tip: '<strong>AI Tip for Day 2:</strong> Hire a local driver for the Ubud day trip — costs only ₹1,500 for the whole day and they know all the best spots!',
+    transport: [
+      ['🚗 Hotel → Ubud','Driver ₹1,500'],
+      ['🚶 Ubud walks','On foot'],
+      ['🚗 Return','Driver included'],
+    ],
+    events: [
+      { time:'7:00 AM',  dot:'dot-food',      name:'🥥 Breakfast at Locavore',        desc:'Famous farm-to-table breakfast. Try the coconut smoothie bowl and traditional Nasi Goreng. Book ahead — always full!', tags:['food'], meta:['⏱ 1 hr','🍽️ Food','💰 ₹800'] },
+      { time:'9:00 AM',  dot:'dot-sight',     name:'🌾 Tegalalang Rice Terrace',      desc:'Walk through UNESCO-listed emerald rice terraces. Best photo spot in Bali. Go early to beat the tour buses. Entry: ₹150.', tags:['sight'], meta:['⏱ 2 hrs','🌾 Nature','💰 ₹300'] },
+      { time:'12:00 PM', dot:'dot-food',      name:'🍜 Lunch at Warung Babi Guling',  desc:'Most famous local restaurant in Ubud. Suckling pig is legendary. Arrive before 12 — it sells out fast! ₹300/person.', tags:['food'], meta:['⏱ 1 hr','🍽️ Food','💰 ₹600'] },
+      { time:'2:00 PM',  dot:'dot-sight',     name:'🐒 Sacred Monkey Forest',        desc:'Ancient temple sanctuary with 700+ Balinese long-tailed macaques. Keep bags zipped! Entertaining and unique. Entry: ₹200.', tags:['sight'], meta:['⏱ 1.5 hrs','🐒 Nature','💰 ₹400'] },
+      { time:'4:00 PM',  dot:'dot-sight',     name:'🎨 Ubud Art Market & Palace',    desc:'Browse traditional Balinese crafts, paintings and batik textiles. Bargain hard — start at 40% of asking price!', tags:['sight'], meta:['⏱ 2 hrs','🛍️ Shopping','💰 ₹500–2000'] },
+    ]
+  },
+  {
+    title: 'Day 3 — Temples & Culture', sub: 'Aug 17, Monday · Easy · 4 activities',
+    hero: 'bali tanah lot temple ocean', map: 'Tanah Lot, Bali',
+    summary: { activities: 4, walking: '~4 km', budget: '₹3,500', diff: 'Easy 😊' },
+    tip: '<strong>AI Tip for Day 3:</strong> Visit Tanah Lot before 8 AM for golden hour light and zero tourists. It gets very crowded after 9 AM!',
+    transport: [
+      ['🚗 Hotel → Tanah Lot','Grab ₹600'],
+      ['🚶 Temple walks','On foot'],
+      ['🚗 Evening return','Grab ₹400'],
+    ],
+    events: [
+      { time:'7:00 AM',  dot:'dot-sight',     name:'🛕 Tanah Lot Temple at Sunrise', desc:'Most iconic sea temple in Bali. Arrive early for golden light and zero crowds. Entry: ₹250. Sarong required at entrance.', tags:['sight'], meta:['⏱ 2 hrs','🛕 Temple','💰 ₹500'] },
+      { time:'11:00 AM', dot:'dot-sight',     name:'🕍 Uluwatu Cliff Temple',        desc:'Dramatic cliffside temple 70m above the Indian Ocean. Stunning views. Watch out for cheeky monkeys stealing glasses!', tags:['sight'], meta:['⏱ 1.5 hrs','🛕 Temple','💰 ₹200'] },
+      { time:'2:00 PM',  dot:'dot-food',      name:'🎨 Traditional Cooking Class',   desc:'Learn to cook 5 authentic Balinese dishes. Market visit + 3-hour cooking session + eat what you cook! ₹1,500/person.', tags:['food'], meta:['⏱ 4 hrs','🍳 Experience','💰 ₹3,000'] },
+      { time:'6:30 PM',  dot:'dot-sight',     name:'🔥 Kecak Fire Dance at Uluwatu', desc:'Mesmerising traditional fire dance performance at sunset on the cliff. Absolutely unmissable. Book ahead! ₹850/person.', tags:['sight'], meta:['⏱ 1.5 hrs','🎭 Culture','💰 ₹1,700'] },
+    ]
+  },
+  {
+    title: 'Day 4 — Beach & Relaxation', sub: 'Aug 18, Tuesday · Easy · 4 activities',
+    hero: 'bali kuta beach surf waves', map: 'Kuta & Canggu, Bali',
+    summary: { activities: 4, walking: '~2 km', budget: '₹4,500', diff: 'Very Easy 🌴' },
+    tip: '<strong>AI Tip for Day 4:</strong> Book your surf lesson in advance online — walk-in prices are 30% higher on the beach!',
+    transport: [
+      ['🛵 Bike rental all day','₹300'],
+      ['🏖️ Beach to beach','5–10 min ride'],
+    ],
+    events: [
+      { time:'8:00 AM',  dot:'dot-sight',     name:'🏄 Surf Lesson at Kuta Beach',   desc:'Best surf spot for beginners. 2-hour lesson with certified instructor + board rental. All levels welcome. ₹1,200/person.', tags:['sight'], meta:['⏱ 2 hrs','🏄 Sports','💰 ₹2,400'] },
+      { time:'11:00 AM', dot:'dot-food',      name:'🥗 Beachside Brunch at Canggu',  desc:'The trendy Canggu café scene. Try Shelter or Sensorium for the best açaí bowls and avocado toast. Great people-watching!', tags:['food'], meta:['⏱ 1.5 hrs','☕ Brunch','💰 ₹1,200'] },
+      { time:'2:00 PM',  dot:'dot-stay',      name:'💆 Balinese Spa Treatment',      desc:'Full 2-hour traditional Balinese massage, flower bath and scrub. Pure relaxation. Book The Layar in-house spa. ₹1,400/person.', tags:['stay'], meta:['⏱ 2 hrs','💆 Wellness','💰 ₹2,800'] },
+      { time:'7:00 PM',  dot:'dot-food',      name:'🌃 Night at Seminyak Square',    desc:"Bali's best sunset bar strip. Start at Ku De Ta for cocktails, then dinner at Sarong Restaurant. Upscale and beautiful.", tags:['food'], meta:['⏱ 3 hrs','🍹 Nightlife','💰 ₹2,500'] },
+    ]
+  },
+  {
+    title: 'Day 5 — Departure', sub: 'Aug 20, Thursday · Easy · 3 activities',
+    hero: 'bali airport travel departure', map: 'Ngurah Rai Airport, Bali',
+    summary: { activities: 3, walking: '~1 km', budget: '₹2,000', diff: 'Easy 😊' },
+    tip: '<strong>AI Tip for Day 5:</strong> Arrive at airport 3 hours early for international flights from Bali. Traffic from Seminyak can take 1–1.5 hours!',
+    transport: [
+      ['🚗 Hotel → Airport','Pre-booked taxi ₹500'],
+      ['⏱ Arrive 3hrs early','International flights'],
+    ],
+    events: [
+      { time:'8:00 AM',  dot:'dot-food',      name:'🌅 Last Bali Breakfast',          desc:'Final breakfast at your villa. Enjoy the private pool one last time. Take photos and soak in the tropical vibes!', tags:['food'], meta:['⏱ 1 hr','🍳 Breakfast','💰 Included'] },
+      { time:'10:00 AM', dot:'dot-transport', name:'🛍️ Last-Minute Shopping',         desc:"Krisna or Joger souvenir shops near the airport. Great Bali gifts — batik, coffee, traditional snacks. Don't miss Luwak coffee!", tags:['transport'], meta:['⏱ 1.5 hrs','🛍️ Shopping','💰 ₹500–2,000'] },
+      { time:'1:00 PM',  dot:'dot-transport', name:'✈️ Depart Bali — Goodbye!',       desc:'Head to Ngurah Rai International Airport. Check-in, clear immigration, and board IndiGo 6E-1234 back to Mumbai. See you next time Bali! 🙏', tags:['transport'], meta:['⏱ 3 hrs','✈️ Flight','💰 Included'] },
+    ]
+  },
+];
+
+let currentDay = 0;
+
+function renderDay(idx) {
+  const day = DAYS[idx];
+
+  // Hero
+  document.getElementById('dayHeroTitle').textContent = day.title;
+  document.getElementById('dayHeroSub').textContent   = day.sub;
+  const heroImg = document.getElementById('dayHeroImg');
+  const seed = [...day.hero].reduce((a,c) => a + c.charCodeAt(0), 0);
+  heroImg.src = `https://picsum.photos/seed/${seed}/900/440`;
+  heroImg.alt = day.title;
+
+  // Map
+  document.getElementById('mapLabel').textContent = day.map;
+
+  // Summary
+  document.getElementById('summaryTitle').textContent    = `📊 Day ${idx+1} Summary`;
+  document.getElementById('sumActivities').textContent   = day.summary.activities;
+  document.getElementById('sumWalking').textContent      = day.summary.walking;
+  document.getElementById('sumBudget').textContent       = day.summary.budget;
+  document.getElementById('sumDiff').textContent         = day.summary.diff;
+
+  // AI tip
+  document.getElementById('aiTipText').innerHTML = day.tip;
+
+  // Transport
+  document.getElementById('transportTitle').textContent = `🚌 Day ${idx+1} Transport`;
+  document.getElementById('transportList').innerHTML = day.transport.map(t =>
+    `<div class="transport-item"><span>${t[0]}</span><span style="font-weight:600">${t[1]}</span></div>`
+  ).join('');
+
+  // Timeline
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  day.events.forEach((ev, i) => {
+    const tagColors = { food:'tag-food', sight:'tag-sight', stay:'tag-stay', transport:'tag-transport' };
+    const tagLabels = { food:'🍽️ Food', sight:'🗺️ Sightseeing', stay:'🏨 Stay', transport:'🚌 Transport' };
+    const tagsHTML = ev.tags.map(t => `<span class="tl-tag ${tagColors[t]}">${tagLabels[t]}</span>`).join('');
+    const metaHTML = ev.meta.map(m => `<span>${m}</span>`).join('');
+
+    const item = document.createElement('div');
+    item.className = 'tl-item';
+    item.style.animationDelay = `${i * 0.08}s`;
+    item.innerHTML = `
+      <div class="tl-dot ${ev.dot}"></div>
+      <div class="tl-card">
+        <div class="tl-time">${ev.time}</div>
+        <div class="tl-name">${ev.name}</div>
+        <div class="tl-desc">${ev.desc}</div>
+        <div class="tl-tags">${tagsHTML}</div>
+        <div class="tl-meta">${metaHTML}</div>
+      </div>
+    `;
+    tl.appendChild(item);
+  });
+}
+
+function switchDay(idx, el) {
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  currentDay = idx;
+  renderDay(idx);
+  window.scrollTo({ top: 200, behavior: 'smooth' });
+}
+
+// Init
+renderDay(0);
+</script>
+</body>
+</html>

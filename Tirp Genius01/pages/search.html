@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Search — TripGenius</title>
+<link rel="stylesheet" href="../style.css"/>
+<style>
+/* ── HERO ── */
+.search-hero {
+  background: linear-gradient(135deg,#0d2b1f 0%,#1a5c3a 60%,#2d8a5a 100%);
+  padding: 60px 48px; position: relative; overflow: hidden;
+}
+.search-hero::before {
+  content:''; position:absolute; inset:0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+.search-hero::after {
+  content:'🌍'; position:absolute; right:60px; top:50%;
+  transform:translateY(-50%); font-size:10rem; opacity:.07;
+}
+.sh-inner { max-width:900px; margin:0 auto; text-align:center; position:relative; }
+.sh-tag {
+  display:inline-block; background:rgba(255,255,255,.15);
+  color:rgba(255,255,255,.9); font-size:.75rem; font-weight:600;
+  letter-spacing:1.5px; text-transform:uppercase;
+  padding:5px 16px; border-radius:20px; margin-bottom:18px;
+}
+.sh-h1 { font-family:var(--font-display); font-size:3rem; font-weight:700; color:#fff; margin-bottom:10px; }
+.sh-p  { color:rgba(255,255,255,.75); font-size:1rem; margin-bottom:36px; }
+
+/* Search box */
+.search-box {
+  background:var(--white); border-radius:var(--radius-lg);
+  padding:24px 28px; box-shadow:var(--shadow-lg);
+  margin-bottom:-40px; position:relative; z-index:10;
+}
+.sb-grid { display:grid; grid-template-columns:1fr 1fr 160px 160px auto; gap:12px; align-items:end; }
+.sb-field label { display:block; font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); margin-bottom:7px; }
+.sb-search {
+  background:var(--accent); color:#fff; border:none;
+  padding:11px 24px; border-radius:9px; font-size:.9rem;
+  font-weight:600; cursor:pointer; height:44px;
+  transition:var(--transition); white-space:nowrap;
+}
+.sb-search:hover { background:var(--accent2); transform:translateY(-1px); }
+
+/* Body */
+.search-body { max-width:1100px; margin:60px auto 60px; padding:0 48px; }
+
+/* Popular searches */
+.popular-row { display:flex; align-items:center; gap:10px; margin-bottom:36px; flex-wrap:wrap; }
+.pop-label { font-size:.8rem; color:var(--muted); font-weight:500; }
+.pop-chip {
+  background:var(--white); border:1.5px solid var(--border);
+  border-radius:20px; padding:6px 16px; font-size:.8rem;
+  font-weight:500; cursor:pointer; transition:var(--transition);
+  display:flex; align-items:center; gap:6px;
+}
+.pop-chip:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-bg); }
+
+/* Filter bar */
+.filter-bar {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:16px 20px;
+  display:flex; gap:12px; align-items:center; margin-bottom:28px;
+  flex-wrap:wrap;
+}
+.fb-label { font-size:.8rem; font-weight:600; color:var(--muted); white-space:nowrap; }
+.fb-sep   { width:1px; height:20px; background:var(--border); }
+
+/* Results grid */
+.results-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+
+.result-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); overflow:hidden;
+  cursor:pointer; transition:var(--transition);
+}
+.result-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-lg); }
+
+.rc-cover { height:190px; position:relative; overflow:hidden; }
+.rc-cover img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+.result-card:hover .rc-cover img { transform:scale(1.07); }
+
+.rc-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 60%);
+}
+.rc-top-badges { position:absolute; top:12px; left:12px; display:flex; gap:6px; }
+.rc-badge {
+  font-size:.68rem; font-weight:700; padding:4px 10px;
+  border-radius:20px; backdrop-filter:blur(6px);
+}
+.rc-wishlist {
+  position:absolute; top:12px; right:12px;
+  width:32px; height:32px; background:rgba(255,255,255,.9);
+  border-radius:50%; display:grid; place-items:center;
+  font-size:.9rem; cursor:pointer; transition:var(--transition); border:none;
+}
+.rc-wishlist:hover { transform:scale(1.15); }
+.rc-bottom { position:absolute; bottom:12px; left:12px; right:12px; }
+.rc-rating { display:flex; align-items:center; gap:6px; }
+.rc-stars  { color:#ffd700; font-size:.8rem; }
+.rc-reviews { color:rgba(255,255,255,.85); font-size:.72rem; }
+
+.rc-body { padding:16px; }
+.rc-name    { font-family:var(--font-display); font-size:1.1rem; font-weight:700; margin-bottom:3px; }
+.rc-country { font-size:.78rem; color:var(--muted); margin-bottom:10px; display:flex; align-items:center; gap:4px; }
+.rc-tags    { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.rc-tag     { font-size:.68rem; background:var(--bg2); padding:3px 9px; border-radius:5px; color:var(--muted); }
+.rc-footer  { display:flex; justify-content:space-between; align-items:center; }
+.rc-price   { font-family:var(--font-display); font-size:1.2rem; font-weight:700; }
+.rc-price span { font-size:.72rem; color:var(--muted); font-family:var(--font-body); font-weight:400; }
+.rc-btn {
+  background:var(--accent); color:#fff; border:none;
+  padding:8px 18px; border-radius:8px; font-size:.8rem;
+  font-weight:600; cursor:pointer; transition:var(--transition);
+}
+.rc-btn:hover { background:var(--accent2); }
+
+/* AI suggestion bar */
+.ai-suggest {
+  background:linear-gradient(135deg,var(--accent-bg),#e0f5ea);
+  border:1px solid var(--accent-lt); border-radius:var(--radius-lg);
+  padding:18px 22px; margin-bottom:28px;
+  display:flex; align-items:center; gap:14px;
+}
+.ai-suggest .as-orb {
+  width:44px; height:44px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--gold));
+  display:grid; place-items:center; font-size:1.1rem; flex-shrink:0;
+}
+.ai-suggest .as-text strong { display:block; color:var(--accent); font-size:.9rem; margin-bottom:3px; }
+.ai-suggest .as-text p { font-size:.8rem; color:var(--muted); }
+
+/* No results */
+.no-results { text-align:center; padding:60px; color:var(--muted); }
+.no-results .nr-icon { font-size:3rem; margin-bottom:12px; }
+
+@media(max-width:900px) {
+  .search-hero { padding:40px 20px; }
+  .sh-h1 { font-size:2rem; }
+  .search-body { padding:0 20px; margin-top:50px; }
+  .sb-grid { grid-template-columns:1fr 1fr; }
+  .results-grid { grid-template-columns:1fr 1fr; }
+  .search-box { padding:18px 16px; }
+}
+@media(max-width:540px) {
+  .results-grid { grid-template-columns:1fr; }
+  .sb-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('../index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a data-page="index.html"      onclick="goTo('../index.html')">Home</a></li>
+    <li><a data-page="search.html" class="active">Search</a></li>
+    <li><a data-page="flights.html"    onclick="goTo('flights.html')">Flights</a></li>
+    <li><a data-page="hotels.html"     onclick="goTo('hotels.html')">Hotels</a></li>
+    <li><a data-page="itinerary.html"  onclick="goTo('itinerary.html')">Itinerary</a></li>
+  </ul>
+  <button class="nav-cta" onclick="goTo('itinerary.html')">View Itinerary →</button>
+</nav>
+
+<!-- HERO -->
+<div class="search-hero">
+  <div class="sh-inner anim-fade-up">
+    <div class="sh-tag">🔍 Destination Search</div>
+    <h1 class="sh-h1">Where do you want to go?</h1>
+    <p class="sh-p">Search any destination — AI will plan your perfect trip instantly</p>
+
+    <div class="search-box">
+      <div class="sb-grid">
+        <div class="sb-field">
+          <label>Destination</label>
+          <input class="field-input" id="destInput" type="text" placeholder="e.g. Bali, Paris, Tokyo..."/>
+        </div>
+        <div class="sb-field">
+          <label>Travel Style</label>
+          <select class="field-input" id="styleInput">
+            <option value="">Any Style</option>
+            <option>🏖️ Beach & Relaxation</option>
+            <option>🏔️ Adventure & Trekking</option>
+            <option>🏛️ Culture & History</option>
+            <option>🍽️ Food & Culinary</option>
+            <option>💑 Romantic / Honeymoon</option>
+            <option>👨‍👩‍👧 Family Trip</option>
+          </select>
+        </div>
+        <div class="sb-field">
+          <label>Duration</label>
+          <select class="field-input" id="durInput">
+            <option>Any Duration</option>
+            <option>3–5 Days</option>
+            <option>5–7 Days</option>
+            <option>7–10 Days</option>
+            <option>10–14 Days</option>
+          </select>
+        </div>
+        <div class="sb-field">
+          <label>Budget</label>
+          <select class="field-input" id="budgetInput">
+            <option>Any Budget</option>
+            <option>Budget (₹20k–50k)</option>
+            <option>Mid-range (₹50k–1L)</option>
+            <option>Luxury (₹1L+)</option>
+          </select>
+        </div>
+        <button class="sb-search" onclick="doSearch()">🔍 Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="search-body">
+
+  <!-- POPULAR SEARCHES -->
+  <div class="popular-row">
+    <span class="pop-label">Popular:</span>
+    <div class="pop-chip" onclick="quickSearch('Bali')">🏖️ Bali</div>
+    <div class="pop-chip" onclick="quickSearch('Paris')">🗼 Paris</div>
+    <div class="pop-chip" onclick="quickSearch('Tokyo')">🏯 Tokyo</div>
+    <div class="pop-chip" onclick="quickSearch('Dubai')">🏙️ Dubai</div>
+    <div class="pop-chip" onclick="quickSearch('Maldives')">🌊 Maldives</div>
+    <div class="pop-chip" onclick="quickSearch('Singapore')">🦁 Singapore</div>
+    <div class="pop-chip" onclick="quickSearch('Santorini')">🏛️ Santorini</div>
+  </div>
+
+  <!-- AI SUGGESTION -->
+  <div class="ai-suggest reveal">
+    <div class="as-orb">🤖</div>
+    <div class="as-text">
+      <strong>AI Recommendation for You</strong>
+      <p>Based on your profile and travel history — <strong>Bali in August</strong> is perfect! Dry season, ideal weather, and within your ₹42,000 budget.</p>
+    </div>
+    <button class="btn-sm btn-teal" onclick="quickSearch('Bali')">Explore Bali →</button>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-bar reveal">
+    <span class="fb-label">Filter:</span>
+    <div data-chip-group style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="chip on">🌍 All</div>
+      <div class="chip">🌏 Asia</div>
+      <div class="chip">🌍 Europe</div>
+      <div class="chip">🌎 Americas</div>
+      <div class="chip">🏖️ Beach</div>
+      <div class="chip">🏔️ Adventure</div>
+      <div class="chip">💰 Budget</div>
+      <div class="chip">💎 Luxury</div>
+    </div>
+    <div class="fb-sep"></div>
+    <select class="field-input" style="width:auto;padding:7px 12px;font-size:.82rem" onchange="showToast('🔄 Sorted!')">
+      <option>Sort: Popular</option>
+      <option>Sort: Cheapest</option>
+      <option>Sort: Top Rated</option>
+      <option>Sort: A–Z</option>
+    </select>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-grid" id="resultsGrid">
+
+    <div class="result-card reveal" onclick="goTo('itinerary.html')">
+      <div class="rc-cover">
+        <img data-unsplash="bali temple rice terrace indonesia" data-w="600" data-h="380" alt="Bali"/>
+        <div class="rc-overlay"></div>
+        <div class="rc-top-badges">
+          <span class="rc-badge" style="background:rgba(249,199,79,.9);color:#333">🔥 Trending</span>
+          <span class="rc-badge" style="background:rgba(45,106,79,.9);color:#fff">🤖 AI Pick</span>
+        </div>
+        <button class="rc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+        <div class="rc-bottom">
+          <div class="rc-rating"><span class="rc-stars">★★★★★</span><span class="rc-reviews">4.9 · 3,241 reviews</span></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="rc-name">Bali, Indonesia</div>
+        <div class="rc-country">📍 Southeast Asia · Best Aug–Oct</div>
+        <div class="rc-tags"><span class="rc-tag">Beach</span><span class="rc-tag">Temples</span><span class="rc-tag">Culture</span><span class="rc-tag">Surfing</span></div>
+        <div class="rc-footer">
+          <div class="rc-price">₹42,000 <span>/ 5 days</span></div>
+          <button class="rc-btn">Plan Trip →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card reveal delay-1" onclick="goTo('itinerary.html')">
+      <div class="rc-cover">
+        <img data-unsplash="paris eiffel tower seine river" data-w="600" data-h="380" alt="Paris"/>
+        <div class="rc-overlay"></div>
+        <div class="rc-top-badges">
+          <span class="rc-badge" style="background:rgba(255,107,107,.9);color:#fff">💑 Romantic</span>
+        </div>
+        <button class="rc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+        <div class="rc-bottom">
+          <div class="rc-rating"><span class="rc-stars">★★★★★</span><span class="rc-reviews">4.8 · 2,876 reviews</span></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="rc-name">Paris, France</div>
+        <div class="rc-country">📍 Western Europe · Best Apr–Jun</div>
+        <div class="rc-tags"><span class="rc-tag">Romance</span><span class="rc-tag">Art</span><span class="rc-tag">Food</span><span class="rc-tag">Fashion</span></div>
+        <div class="rc-footer">
+          <div class="rc-price">₹85,000 <span>/ 7 days</span></div>
+          <button class="rc-btn">Plan Trip →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card reveal delay-2" onclick="goTo('itinerary.html')">
+      <div class="rc-cover">
+        <img data-unsplash="kyoto japan cherry blossom temple" data-w="600" data-h="380" alt="Kyoto"/>
+        <div class="rc-overlay"></div>
+        <div class="rc-top-badges">
+          <span class="rc-badge" style="background:rgba(255,182,193,.9);color:#333">🌸 Seasonal</span>
+        </div>
+        <button class="rc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+        <div class="rc-bottom">
+          <div class="rc-rating"><span class="rc-stars">★★★★★</span><span class="rc-reviews">4.9 · 1,654 reviews</span></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="rc-name">Kyoto, Japan</div>
+        <div class="rc-country">📍 East Asia · Best Mar–May</div>
+        <div class="rc-tags"><span class="rc-tag">Culture</span><span class="rc-tag">Temples</span><span class="rc-tag">Nature</span><span class="rc-tag">Food</span></div>
+        <div class="rc-footer">
+          <div class="rc-price">₹1,10,000 <span>/ 10 days</span></div>
+          <button class="rc-btn">Plan Trip →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card reveal delay-3" onclick="goTo('itinerary.html')">
+      <div class="rc-cover">
+        <img data-unsplash="dubai skyline burj khalifa night" data-w="600" data-h="380" alt="Dubai"/>
+        <div class="rc-overlay"></div>
+        <div class="rc-top-badges">
+          <span class="rc-badge" style="background:rgba(201,168,76,.9);color:#333">💎 Luxury</span>
+        </div>
+        <button class="rc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+        <div class="rc-bottom">
+          <div class="rc-rating"><span class="rc-stars">★★★★☆</span><span class="rc-reviews">4.7 · 1,432 reviews</span></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="rc-name">Dubai, UAE</div>
+        <div class="rc-country">📍 Middle East · Best Nov–Mar</div>
+        <div class="rc-tags"><span class="rc-tag">Luxury</span><span class="rc-tag">Shopping</span><span class="rc-tag">Desert</span></div>
+        <div class="rc-footer">
+          <div class="rc-price">₹95,000 <span>/ 5 days</span></div>
+          <button class="rc-btn">Plan Trip →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card reveal delay-4" onclick="goTo('itinerary.html')">
+      <div class="rc-cover">
+        <img data-unsplash="maldives overwater bungalow turquoise" data-w="600" data-h="380" alt="Maldives"/>
+        <div class="rc-overlay"></div>
+        <div class="rc-top-badges">
+          <span class="rc-badge" style="background:rgba(74,144,217,.9);color:#fff">🌊 Beach</span>
+        </div>
+        <button class="rc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+        <div class="rc-bottom">
+          <div class="rc-rating"><span class="rc-stars">★★★★★</span><span class="rc-reviews">4.9 · 987 reviews</span></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="rc-name">Maldives</div>
+        <div class="rc-country">📍 South Asia · Best Dec–Apr</div>
+        <div class="rc-tags"><span class="rc-tag">Beach</span><span class="rc-tag">Overwater Villa</span><span class="rc-tag">Snorkeling</span></div>
+        <div class="rc-footer">
+          <div class="rc-price">₹1,40,000 <span>/ 5 days</span></div>
+          <button class="rc-btn">Plan Trip →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card reveal delay-5" onclick="goTo('itinerary.html')">
+      <div class="rc-cover">
+        <img data-unsplash="singapore marina bay sands night" data-w="600" data-h="380" alt="Singapore"/>
+        <div class="rc-overlay"></div>
+        <div class="rc-top-badges">
+          <span class="rc-badge" style="background:rgba(45,106,79,.9);color:#fff">🏙️ Modern</span>
+        </div>
+        <button class="rc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+        <div class="rc-bottom">
+          <div class="rc-rating"><span class="rc-stars">★★★★★</span><span class="rc-reviews">4.8 · 2,108 reviews</span></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="rc-name">Singapore</div>
+        <div class="rc-country">📍 Southeast Asia · Year-round</div>
+        <div class="rc-tags"><span class="rc-tag">Modern</span><span class="rc-tag">Food</span><span class="rc-tag">Shopping</span><span class="rc-tag">Family</span></div>
+        <div class="rc-footer">
+          <div class="rc-price">₹65,000 <span>/ 5 days</span></div>
+          <button class="rc-btn">Plan Trip →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card reveal" onclick="goTo('itinerary.html')">
+      <div class="rc-cover">
+        <img data-unsplash="santorini greece white blue" data-w="600" data-h="380" alt="Santorini"/>
+        <div class="rc-overlay"></div>
+        <div class="rc-top-badges">
+          <span class="rc-badge" style="background:rgba(74,144,217,.9);color:#fff">🏛️ Europe</span>
+        </div>
+        <button class="rc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+        <div class="rc-bottom">
+          <div class="rc-rating"><span class="rc-stars">★★★★★</span><span class="rc-reviews">4.9 · 1,876 reviews</span></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="rc-name">Santorini, Greece</div>
+        <div class="rc-country">📍 Southern Europe · Best Jun–Sep</div>
+        <div class="rc-tags"><span class="rc-tag">Sunset</span><span class="rc-tag">Romance</span><span class="rc-tag">Island</span></div>
+        <div class="rc-footer">
+          <div class="rc-price">₹1,20,000 <span>/ 7 days</span></div>
+          <button class="rc-btn">Plan Trip →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card reveal delay-1" onclick="goTo('itinerary.html')">
+      <div class="rc-cover">
+        <img data-unsplash="istanbul turkey mosque bosphorus" data-w="600" data-h="380" alt="Istanbul"/>
+        <div class="rc-overlay"></div>
+        <div class="rc-top-badges">
+          <span class="rc-badge" style="background:rgba(168,85,247,.9);color:#fff">🕌 Culture</span>
+        </div>
+        <button class="rc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+        <div class="rc-bottom">
+          <div class="rc-rating"><span class="rc-stars">★★★★☆</span><span class="rc-reviews">4.7 · 1,234 reviews</span></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="rc-name">Istanbul, Turkey</div>
+        <div class="rc-country">📍 Eastern Europe · Best Apr–Jun</div>
+        <div class="rc-tags"><span class="rc-tag">History</span><span class="rc-tag">Food</span><span class="rc-tag">Bazaar</span></div>
+        <div class="rc-footer">
+          <div class="rc-price">₹58,000 <span>/ 6 days</span></div>
+          <button class="rc-btn">Plan Trip →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card reveal delay-2" onclick="goTo('itinerary.html')">
+      <div class="rc-cover">
+        <img data-unsplash="new york city manhattan skyline" data-w="600" data-h="380" alt="New York"/>
+        <div class="rc-overlay"></div>
+        <div class="rc-top-badges">
+          <span class="rc-badge" style="background:rgba(192,57,43,.9);color:#fff">🗽 Americas</span>
+        </div>
+        <button class="rc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+        <div class="rc-bottom">
+          <div class="rc-rating"><span class="rc-stars">★★★★★</span><span class="rc-reviews">4.8 · 3,102 reviews</span></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="rc-name">New York, USA</div>
+        <div class="rc-country">📍 North America · Best Sep–Nov</div>
+        <div class="rc-tags"><span class="rc-tag">City</span><span class="rc-tag">Shopping</span><span class="rc-tag">Culture</span></div>
+        <div class="rc-footer">
+          <div class="rc-price">₹1,80,000 <span>/ 7 days</span></div>
+          <button class="rc-btn">Plan Trip →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">TripGenius</div>
+    <div class="footer-links">
+      <a onclick="goTo('../index.html')">Home</a>
+      <a onclick="goTo('flights.html')">Flights</a>
+      <a onclick="goTo('hotels.html')">Hotels</a>
+    </div>
+    <div class="footer-copy">© 2026 TripGenius</div>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script>
+function doSearch() {
+  const dest = document.getElementById('destInput').value.trim();
+  if (dest) {
+    showToast(`🤖 AI searching trips to ${dest}...`);
+    setTimeout(() => showToast(`✅ Found 9 results for "${dest}"!`), 1800);
+  } else {
+    showToast('📍 Please enter a destination!');
+  }
+}
+function quickSearch(dest) {
+  document.getElementById('destInput').value = dest;
+  doSearch();
+}
+</script>
+</body>
+</html>

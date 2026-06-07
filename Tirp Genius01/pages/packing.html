@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Packing List — TripGenius</title>
+<link rel="stylesheet" href="../style.css"/>
+<style>
+.pk-header { background:var(--white); border-bottom:1px solid var(--border); padding:32px 48px; }
+.pk-meta   { max-width:1100px; margin:0 auto; }
+.pk-title  { font-family:var(--font-display); font-size:2rem; font-weight:700; margin-bottom:6px; }
+.pk-sub    { font-size:.88rem; color:var(--muted); margin-bottom:18px; }
+.pk-progress-row { display:flex; align-items:center; gap:14px; }
+.pk-pct { font-size:.88rem; font-weight:700; color:var(--accent); min-width:36px; }
+.pk-body { max-width:1100px; margin:32px auto; padding:0 48px 60px; display:grid; grid-template-columns:1fr 290px; gap:28px; }
+
+/* Category cards */
+.pk-cat {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:20px; margin-bottom:14px;
+}
+.pkc-head { display:flex; align-items:center; gap:12px; margin-bottom:14px; cursor:pointer; user-select:none; }
+.pkc-icon { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:1.1rem; flex-shrink:0; }
+.pkc-name { font-family:var(--font-display); font-weight:700; font-size:1rem; flex:1; }
+.pkc-meta { font-size:.75rem; color:var(--muted); }
+.pkc-arrow { color:var(--muted); transition:transform .2s; font-size:.8rem; }
+.pk-cat.collapsed .pkc-arrow { transform:rotate(-90deg); }
+.pk-cat.collapsed .pk-items  { display:none; }
+
+.pk-items { display:flex; flex-direction:column; gap:4px; }
+.pk-item {
+  display:flex; align-items:center; gap:12px;
+  padding:10px 12px; border-radius:9px; cursor:pointer;
+  transition:var(--transition);
+}
+.pk-item:hover { background:var(--bg); }
+.pk-check {
+  width:22px; height:22px; border-radius:6px;
+  border:2px solid var(--border2); display:grid; place-items:center;
+  font-size:.75rem; color:transparent; transition:var(--transition); flex-shrink:0;
+}
+.pk-item.checked .pk-check { background:var(--accent); border-color:var(--accent); color:#fff; }
+.pk-item.checked .pk-label { color:var(--muted2); text-decoration:line-through; }
+.pk-label { font-size:.88rem; flex:1; }
+.pk-essential { font-size:.68rem; background:var(--red-lt); color:var(--red); padding:2px 8px; border-radius:4px; font-weight:600; }
+.pk-optional  { font-size:.68rem; background:var(--bg2);   color:var(--muted); padding:2px 8px; border-radius:4px; }
+
+/* Sidebar */
+.weather-card {
+  background:linear-gradient(135deg,#1e6091,#4a90d9);
+  border-radius:var(--radius-lg); padding:20px; margin-bottom:16px; color:#fff;
+}
+.wc-city { font-size:.78rem; opacity:.8; margin-bottom:4px; }
+.wc-temp { font-family:var(--font-display); font-size:2.8rem; font-weight:700; line-height:1; }
+.wc-desc { font-size:.85rem; opacity:.9; margin-top:4px; }
+.wc-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+.wc-stat { background:rgba(255,255,255,.12); border-radius:8px; padding:8px 10px; font-size:.78rem; }
+.wc-stat b { display:block; font-size:.95rem; }
+
+.tips-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px; margin-bottom:16px; }
+.tip-item { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:.82rem; color:var(--muted); line-height:1.5; }
+.tip-item:last-child { border:none; }
+.tip-i { color:var(--accent); flex-shrink:0; }
+
+.add-item-card { background:var(--white); border:1.5px dashed var(--border2); border-radius:var(--radius-lg); padding:18px; text-align:center; cursor:pointer; transition:var(--transition); }
+.add-item-card:hover { border-color:var(--accent); background:var(--accent-bg); }
+
+@media(max-width:900px) {
+  .pk-header { padding:24px 20px; }
+  .pk-body { grid-template-columns:1fr; padding:0 20px 40px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('../index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a onclick="goTo('../index.html')">Home</a></li>
+    <li><a onclick="goTo('itinerary.html')">Itinerary</a></li>
+    <li><a onclick="goTo('dayplan.html')">Day Plan</a></li>
+    <li><a class="active">Packing</a></li>
+  </ul>
+  <button class="nav-cta" onclick="showToast('📄 Packing list downloaded!')">⬇ Download List</button>
+</nav>
+
+<div class="pk-header">
+  <div class="pk-meta anim-fade-up">
+    <div class="pk-title">🎒 AI Packing List</div>
+    <div class="pk-sub">Auto-generated for Bali · Aug 15–20 · Tropical 28°C · 2 Travellers</div>
+    <div class="pk-progress-row">
+      <span style="font-size:.82rem;color:var(--muted)">Progress:</span>
+      <div class="progress-bar" style="flex:1;max-width:340px"><div class="progress-fill" id="pkFill" style="width:0%"></div></div>
+      <span class="pk-pct" id="pkPct">0%</span>
+      <span style="font-size:.78rem;color:var(--muted)" id="pkCount">0 / 23 packed</span>
+    </div>
+  </div>
+</div>
+
+<div class="pk-body">
+  <div id="pkCats">
+
+    <!-- CLOTHING -->
+    <div class="pk-cat reveal">
+      <div class="pkc-head" onclick="toggleCat(this.closest('.pk-cat'))">
+        <div class="pkc-icon" style="background:var(--sky-lt)">👕</div>
+        <div class="pkc-name">Clothing</div>
+        <div class="pkc-meta">8 items</div>
+        <div class="pkc-arrow">▼</div>
+      </div>
+      <div class="pk-items">
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Light cotton t-shirts (×5)</span><span class="pk-essential">Essential</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Shorts / Linen trousers (×3)</span><span class="pk-essential">Essential</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Swimwear (×2)</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Light dress / Sarong for temples</span><span class="pk-essential">Essential</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Comfortable walking sandals</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Flip flops / Slippers</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Light rain jacket</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Sunhat / Baseball cap</span></div>
+      </div>
+    </div>
+
+    <!-- HEALTH -->
+    <div class="pk-cat reveal delay-1">
+      <div class="pkc-head" onclick="toggleCat(this.closest('.pk-cat'))">
+        <div class="pkc-icon" style="background:var(--red-lt)">💊</div>
+        <div class="pkc-name">Health & Safety</div>
+        <div class="pkc-meta">6 items</div>
+        <div class="pkc-arrow">▼</div>
+      </div>
+      <div class="pk-items">
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Sunscreen SPF 50+ (reef-safe)</span><span class="pk-essential">Essential</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Mosquito repellent</span><span class="pk-essential">Essential</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Basic first aid kit</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Hand sanitiser</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Prescription medications</span><span class="pk-essential">Essential</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Travel insurance documents</span><span class="pk-essential">Essential</span></div>
+      </div>
+    </div>
+
+    <!-- ELECTRONICS -->
+    <div class="pk-cat reveal delay-2">
+      <div class="pkc-head" onclick="toggleCat(this.closest('.pk-cat'))">
+        <div class="pkc-icon" style="background:var(--gold-lt)">📱</div>
+        <div class="pkc-name">Electronics</div>
+        <div class="pkc-meta">5 items</div>
+        <div class="pkc-arrow">▼</div>
+      </div>
+      <div class="pk-items">
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Phone + Charger</span><span class="pk-essential">Essential</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Universal travel adapter</span><span class="pk-essential">Essential</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Portable power bank</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Camera / GoPro + memory card</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Earphones / AirPods</span></div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="pk-cat reveal delay-3">
+      <div class="pkc-head" onclick="toggleCat(this.closest('.pk-cat'))">
+        <div class="pkc-icon" style="background:var(--accent-lt)">📄</div>
+        <div class="pkc-name">Documents</div>
+        <div class="pkc-meta">4 items</div>
+        <div class="pkc-arrow">▼</div>
+      </div>
+      <div class="pk-items">
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Passport (valid 6+ months)</span><span class="pk-essential">Essential</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Flight tickets (print + digital)</span><span class="pk-essential">Essential</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Hotel booking confirmations</span></div>
+        <div class="pk-item" onclick="toggleItem(this)"><div class="pk-check">✓</div><span class="pk-label">Emergency contacts list</span></div>
+      </div>
+    </div>
+
+    <!-- ADD CUSTOM -->
+    <div class="add-item-card reveal" onclick="showToast('➕ Custom item added!')">
+      <div style="font-size:1.5rem;margin-bottom:6px">➕</div>
+      <div style="font-weight:600;font-size:.9rem">Add Custom Item</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:3px">Click to add your own packing items</div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div>
+    <div class="weather-card reveal">
+      <div class="wc-city">📍 Bali, Indonesia · Aug 15–20</div>
+      <div class="wc-temp">28°C</div>
+      <div class="wc-desc">☀️ Sunny & Tropical</div>
+      <div class="wc-stats">
+        <div class="wc-stat"><div>Humidity</div><b>75%</b></div>
+        <div class="wc-stat"><div>Rain</div><b>20%</b></div>
+        <div class="wc-stat"><div>UV Index</div><b>High</b></div>
+        <div class="wc-stat"><div>Wind</div><b>12 km/h</b></div>
+      </div>
+    </div>
+
+    <div class="tips-card reveal">
+      <div style="font-family:var(--font-display);font-weight:700;margin-bottom:14px">🤖 AI Travel Tips</div>
+      <div class="tip-item"><span class="tip-i">💡</span> Bali temples require a sarong — borrow at gate or pack your own.</div>
+      <div class="tip-item"><span class="tip-i">💡</span> Use Grab app instead of street taxis — safer and cheaper.</div>
+      <div class="tip-item"><span class="tip-i">💡</span> Buy a Telkomsel SIM at the airport for cheap local data.</div>
+      <div class="tip-item"><span class="tip-i">💡</span> Only drink bottled water — never tap water in Bali.</div>
+      <div class="tip-item"><span class="tip-i">💡</span> Bargain at Ubud market — start at 40% of asking price!</div>
+    </div>
+
+    <div class="sidebar-card reveal" style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px">
+      <div style="font-family:var(--font-display);font-weight:700;margin-bottom:14px">📊 Packing Stats</div>
+      <div class="budget-row" style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:8px">
+        <span style="color:var(--muted)">Total items</span><span style="font-weight:600">23</span>
+      </div>
+      <div class="budget-row" style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:8px">
+        <span style="color:var(--muted)">Essential</span><span style="font-weight:600;color:var(--red)">11</span>
+      </div>
+      <div class="budget-row" style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:8px">
+        <span style="color:var(--muted)">Packed ✅</span><span style="font-weight:600;color:var(--accent)" id="sidebarPacked">0</span>
+      </div>
+      <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" id="pkFill2" style="width:0%"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">TripGenius</div>
+    <div class="footer-links">
+      <a onclick="goTo('../index.html')">Home</a>
+      <a onclick="goTo('itinerary.html')">Itinerary</a>
+      <a onclick="goTo('dayplan.html')">Day Plan</a>
+    </div>
+    <div class="footer-copy">© 2026 TripGenius</div>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script>
+const TOTAL = 23;
+
+function toggleItem(el) {
+  el.classList.toggle('checked');
+  updateProgress();
+}
+
+function toggleCat(cat) {
+  cat.classList.toggle('collapsed');
+}
+
+function updateProgress() {
+  const packed = document.querySelectorAll('.pk-item.checked').length;
+  const pct = Math.round((packed / TOTAL) * 100);
+  document.getElementById('pkFill').style.width  = pct + '%';
+  document.getElementById('pkFill2').style.width = pct + '%';
+  document.getElementById('pkPct').textContent   = pct + '%';
+  document.getElementById('pkCount').textContent = `${packed} / ${TOTAL} packed`;
+  document.getElementById('sidebarPacked').textContent = packed;
+  if (packed === TOTAL) showToast('🎉 All packed! Have a great trip!');
+}
+</script>
+</body>
+</html>

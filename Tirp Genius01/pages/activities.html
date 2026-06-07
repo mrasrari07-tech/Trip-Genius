@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Activities — TripGenius</title>
+<link rel="stylesheet" href="../style.css"/>
+<style>
+.act-hero {
+  background:linear-gradient(135deg,#0d2b1f,#1a5c3a,#2d8a5a);
+  padding:56px 48px; position:relative; overflow:hidden;
+}
+.act-hero::after { content:'🎭'; position:absolute; right:60px; top:50%; transform:translateY(-50%); font-size:9rem; opacity:.08; }
+.ah-tag { display:inline-block; background:rgba(255,255,255,.15); color:rgba(255,255,255,.9); font-size:.75rem; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; padding:5px 14px; border-radius:20px; margin-bottom:14px; }
+.ah-h1  { font-family:var(--font-display); font-size:2.8rem; font-weight:700; color:#fff; margin-bottom:10px; position:relative; }
+.ah-p   { color:rgba(255,255,255,.75); font-size:.95rem; position:relative; }
+
+/* Category tabs */
+.cat-tabs { background:var(--white); border-bottom:1px solid var(--border); padding:0 48px; }
+.cat-tabs-inner { max-width:1100px; margin:0 auto; display:flex; gap:4px; overflow-x:auto; }
+.cat-tab {
+  padding:16px 20px; border-bottom:2px solid transparent;
+  font-size:.85rem; font-weight:600; color:var(--muted);
+  cursor:pointer; white-space:nowrap; transition:var(--transition);
+  display:flex; align-items:center; gap:6px;
+}
+.cat-tab:hover { color:var(--text); }
+.cat-tab.on { color:var(--accent); border-bottom-color:var(--accent); }
+
+/* Body */
+.acts-body { max-width:1100px; margin:32px auto; padding:0 48px 60px; }
+
+/* AI recommended banner */
+.ai-banner {
+  background:linear-gradient(135deg,var(--accent-bg),#e8f8f0);
+  border:1px solid var(--accent-lt); border-radius:var(--radius-lg);
+  padding:20px 24px; margin-bottom:28px;
+  display:flex; align-items:center; gap:16px;
+}
+.ai-banner .ab-orb { width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--gold)); display:grid; place-items:center; font-size:1.2rem; flex-shrink:0; }
+.ai-banner .ab-text strong { display:block; color:var(--accent); margin-bottom:3px; }
+.ai-banner .ab-text p { font-size:.82rem; color:var(--muted); line-height:1.5; }
+
+/* Activities grid */
+.acts-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.act-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); overflow:hidden; transition:var(--transition); cursor:pointer;
+}
+.act-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-lg); }
+.act-card.featured { border-color:var(--gold); }
+
+.ac-cover { height:180px; position:relative; overflow:hidden; }
+.ac-cover img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+.act-card:hover .ac-cover img { transform:scale(1.07); }
+.ac-cover-tag {
+  position:absolute; top:12px; left:12px;
+  font-size:.68rem; font-weight:700; padding:4px 10px; border-radius:20px;
+}
+.ac-wishlist {
+  position:absolute; top:12px; right:12px;
+  width:32px; height:32px; background:rgba(255,255,255,.9); backdrop-filter:blur(6px);
+  border-radius:50%; display:grid; place-items:center; cursor:pointer;
+  font-size:.9rem; border:none; transition:var(--transition);
+}
+.ac-wishlist:hover { transform:scale(1.15); }
+
+.ac-body { padding:16px; }
+.ac-category { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent); margin-bottom:6px; }
+.ac-name   { font-family:var(--font-display); font-size:1.05rem; font-weight:700; margin-bottom:4px; }
+.ac-loc    { font-size:.75rem; color:var(--muted); margin-bottom:10px; display:flex; align-items:center; gap:4px; }
+.ac-rating { display:flex; align-items:center; gap:6px; font-size:.78rem; margin-bottom:10px; }
+.ac-stars  { color:var(--gold); }
+.ac-reviews { color:var(--muted); }
+.ac-tags   { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:12px; }
+.ac-tag    { font-size:.68rem; background:var(--bg2); padding:2px 8px; border-radius:5px; color:var(--muted); }
+.ac-footer { display:flex; justify-content:space-between; align-items:center; }
+.ac-price  {}
+.ac-price .from { font-size:.68rem; color:var(--muted); }
+.ac-price .amount { font-family:var(--font-display); font-size:1.2rem; font-weight:700; }
+.ac-price .per   { font-size:.68rem; color:var(--muted); }
+.ac-book {
+  background:var(--accent); color:#fff; border:none;
+  padding:8px 18px; border-radius:8px; font-size:.8rem; font-weight:600;
+  cursor:pointer; transition:var(--transition);
+}
+.ac-book:hover { background:var(--accent2); }
+
+/* Duration badge */
+.ac-dur {
+  display:flex; align-items:center; gap:4px;
+  font-size:.72rem; color:var(--muted); margin-bottom:10px;
+}
+
+/* Booking modal */
+.bk-summary { background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:16px; }
+.bk-sum-row { display:flex; justify-content:space-between; font-size:.85rem; padding:5px 0; }
+.bk-sum-row .label { color:var(--muted); }
+.bk-total { display:flex; justify-content:space-between; padding-top:10px; border-top:1px solid var(--border); font-family:var(--font-display); font-size:1.1rem; font-weight:700; }
+
+@media(max-width:900px) {
+  .act-hero { padding:36px 20px; }
+  .cat-tabs { padding:0 20px; }
+  .acts-body { padding:0 20px 40px; }
+  .acts-grid { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:540px) {
+  .acts-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('../index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a onclick="goTo('../index.html')">Home</a></li>
+    <li><a onclick="goTo('itinerary.html')">Itinerary</a></li>
+    <li><a class="active">Activities</a></li>
+    <li><a onclick="goTo('dashboard.html')">Dashboard</a></li>
+  </ul>
+  <button class="nav-cta" onclick="goTo('itinerary.html')">View Itinerary →</button>
+</nav>
+
+<div class="act-hero">
+  <div style="max-width:1100px;margin:0 auto;position:relative">
+    <div class="ah-tag">🎟️ Activities & Experiences</div>
+    <h1 class="ah-h1">Book Unforgettable Experiences</h1>
+    <p class="ah-p">AI-curated activities for Bali · Aug 15–20 · Handpicked for your interests</p>
+  </div>
+</div>
+
+<!-- CATEGORY TABS -->
+<div class="cat-tabs">
+  <div class="cat-tabs-inner">
+    <div class="cat-tab on" onclick="setTab(this)">🌟 AI Picks</div>
+    <div class="cat-tab" onclick="setTab(this)">🏄 Adventure</div>
+    <div class="cat-tab" onclick="setTab(this)">🛕 Culture</div>
+    <div class="cat-tab" onclick="setTab(this)">🍽️ Food & Drink</div>
+    <div class="cat-tab" onclick="setTab(this)">🧘 Wellness</div>
+    <div class="cat-tab" onclick="setTab(this)">📸 Photography</div>
+    <div class="cat-tab" onclick="setTab(this)">🌙 Nightlife</div>
+  </div>
+</div>
+
+<div class="acts-body">
+
+  <!-- AI BANNER -->
+  <div class="ai-banner reveal">
+    <div class="ab-orb">🤖</div>
+    <div class="ab-text">
+      <strong>AI Curated for Your Bali Trip</strong>
+      <p>Based on your 5-day itinerary, travel style, and ₹42,000 budget — here are the best experiences AI recommends. All bookable instantly!</p>
+    </div>
+    <button class="btn-sm btn-teal" style="flex-shrink:0" onclick="showToast('🤖 Refreshing AI picks...')">Refresh Picks</button>
+  </div>
+
+  <!-- ACTIVITIES GRID -->
+  <div class="acts-grid">
+
+    <!-- ACTIVITY 1 -->
+    <div class="act-card featured reveal" onclick="openModal('bookModal')">
+      <div class="ac-cover">
+        <img data-unsplash="kecak fire dance bali" data-w="600" data-h="360" alt="Kecak Dance"/>
+        <div class="ac-cover-tag badge-gold">🤖 #1 AI Pick</div>
+        <button class="ac-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Added to wishlist!')">🤍</button>
+      </div>
+      <div class="ac-body">
+        <div class="ac-category">Cultural Performance</div>
+        <div class="ac-name">Uluwatu Kecak Fire Dance</div>
+        <div class="ac-loc">📍 Uluwatu Temple, Bali</div>
+        <div class="ac-rating"><span class="ac-stars">★★★★★</span><span class="ac-reviews">4.9 (2,841 reviews)</span></div>
+        <div class="ac-dur">⏱ 1.5 hours &nbsp;·&nbsp; 🌅 Sunset show</div>
+        <div class="ac-tags"><span class="ac-tag">Must Do</span><span class="ac-tag">Sunset</span><span class="ac-tag">Traditional</span></div>
+        <div class="ac-footer">
+          <div class="ac-price"><div class="from">From</div><div class="amount">₹850</div><div class="per">/person</div></div>
+          <button class="ac-book" onclick="event.stopPropagation();openModal('bookModal')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY 2 -->
+    <div class="act-card reveal delay-1" onclick="openModal('bookModal')">
+      <div class="ac-cover">
+        <img data-unsplash="surfing bali waves" data-w="600" data-h="360" alt="Surfing"/>
+        <div class="ac-cover-tag badge-sky">🏄 Adventure</div>
+        <button class="ac-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+      </div>
+      <div class="ac-body">
+        <div class="ac-category">Water Sports</div>
+        <div class="ac-name">Beginner Surf Lesson</div>
+        <div class="ac-loc">📍 Kuta Beach, Bali</div>
+        <div class="ac-rating"><span class="ac-stars">★★★★★</span><span class="ac-reviews">4.8 (1,204 reviews)</span></div>
+        <div class="ac-dur">⏱ 2 hours &nbsp;·&nbsp; 🌊 Morning session</div>
+        <div class="ac-tags"><span class="ac-tag">Beginner</span><span class="ac-tag">Equipment</span><span class="ac-tag">Instructor</span></div>
+        <div class="ac-footer">
+          <div class="ac-price"><div class="from">From</div><div class="amount">₹1,200</div><div class="per">/person</div></div>
+          <button class="ac-book" onclick="event.stopPropagation();openModal('bookModal')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY 3 -->
+    <div class="act-card reveal delay-2" onclick="openModal('bookModal')">
+      <div class="ac-cover">
+        <img data-unsplash="rice terrace bali walk" data-w="600" data-h="360" alt="Rice Terrace"/>
+        <div class="ac-cover-tag badge-green">🌾 Nature</div>
+        <button class="ac-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+      </div>
+      <div class="ac-body">
+        <div class="ac-category">Nature & Hiking</div>
+        <div class="ac-name">Tegalalang Rice Terrace Walk</div>
+        <div class="ac-loc">📍 Ubud, Bali</div>
+        <div class="ac-rating"><span class="ac-stars">★★★★★</span><span class="ac-reviews">4.9 (3,102 reviews)</span></div>
+        <div class="ac-dur">⏱ 3 hours &nbsp;·&nbsp; 🌄 Morning</div>
+        <div class="ac-tags"><span class="ac-tag">UNESCO</span><span class="ac-tag">Photo Spot</span><span class="ac-tag">Guide</span></div>
+        <div class="ac-footer">
+          <div class="ac-price"><div class="from">From</div><div class="amount">₹650</div><div class="per">/person</div></div>
+          <button class="ac-book" onclick="event.stopPropagation();openModal('bookModal')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY 4 -->
+    <div class="act-card reveal delay-3" onclick="openModal('bookModal')">
+      <div class="ac-cover">
+        <img data-unsplash="balinese cooking class food" data-w="600" data-h="360" alt="Cooking"/>
+        <div class="ac-cover-tag" style="background:var(--gold-lt);color:#9a6f0a">🍽️ Food</div>
+        <button class="ac-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+      </div>
+      <div class="ac-body">
+        <div class="ac-category">Food Experience</div>
+        <div class="ac-name">Balinese Cooking Class</div>
+        <div class="ac-loc">📍 Ubud, Bali</div>
+        <div class="ac-rating"><span class="ac-stars">★★★★★</span><span class="ac-reviews">4.9 (892 reviews)</span></div>
+        <div class="ac-dur">⏱ 4 hours &nbsp;·&nbsp; 🛒 Market visit included</div>
+        <div class="ac-tags"><span class="ac-tag">Market Tour</span><span class="ac-tag">5 Dishes</span><span class="ac-tag">Certificate</span></div>
+        <div class="ac-footer">
+          <div class="ac-price"><div class="from">From</div><div class="amount">₹1,800</div><div class="per">/person</div></div>
+          <button class="ac-book" onclick="event.stopPropagation();openModal('bookModal')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY 5 -->
+    <div class="act-card reveal delay-4" onclick="openModal('bookModal')">
+      <div class="ac-cover">
+        <img data-unsplash="bali spa massage wellness" data-w="600" data-h="360" alt="Spa"/>
+        <div class="ac-cover-tag" style="background:var(--red-lt);color:var(--red)">🧘 Wellness</div>
+        <button class="ac-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+      </div>
+      <div class="ac-body">
+        <div class="ac-category">Wellness & Spa</div>
+        <div class="ac-name">Traditional Balinese Spa</div>
+        <div class="ac-loc">📍 Seminyak, Bali</div>
+        <div class="ac-rating"><span class="ac-stars">★★★★★</span><span class="ac-reviews">4.8 (1,456 reviews)</span></div>
+        <div class="ac-dur">⏱ 2 hours &nbsp;·&nbsp; 💆 Full body massage</div>
+        <div class="ac-tags"><span class="ac-tag">Massage</span><span class="ac-tag">Flower Bath</span><span class="ac-tag">Scrub</span></div>
+        <div class="ac-footer">
+          <div class="ac-price"><div class="from">From</div><div class="amount">₹1,400</div><div class="per">/person</div></div>
+          <button class="ac-book" onclick="event.stopPropagation();openModal('bookModal')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY 6 -->
+    <div class="act-card reveal delay-5" onclick="openModal('bookModal')">
+      <div class="ac-cover">
+        <img data-unsplash="mount batur volcano sunrise bali" data-w="600" data-h="360" alt="Volcano"/>
+        <div class="ac-cover-tag badge-green">🌋 Adventure</div>
+        <button class="ac-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+      </div>
+      <div class="ac-body">
+        <div class="ac-category">Adventure Hiking</div>
+        <div class="ac-name">Mt. Batur Sunrise Trek</div>
+        <div class="ac-loc">📍 Kintamani, Bali</div>
+        <div class="ac-rating"><span class="ac-stars">★★★★★</span><span class="ac-reviews">4.9 (2,234 reviews)</span></div>
+        <div class="ac-dur">⏱ 6 hours &nbsp;·&nbsp; 🌄 2AM start</div>
+        <div class="ac-tags"><span class="ac-tag">Sunrise</span><span class="ac-tag">Guide</span><span class="ac-tag">Breakfast</span></div>
+        <div class="ac-footer">
+          <div class="ac-price"><div class="from">From</div><div class="amount">₹2,200</div><div class="per">/person</div></div>
+          <button class="ac-book" onclick="event.stopPropagation();openModal('bookModal')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🎟️ Book Activity</div>
+      <button class="modal-close" onclick="closeModal('bookModal')">✕</button>
+    </div>
+    <div class="bk-summary">
+      <div class="bk-sum-row"><span class="label">Activity</span><span>Uluwatu Kecak Fire Dance</span></div>
+      <div class="bk-sum-row"><span class="label">Date</span><span>Aug 17, 2026 · 6:00 PM</span></div>
+      <div class="bk-sum-row"><span class="label">Guests</span><span>2 Adults</span></div>
+      <div class="bk-sum-row"><span class="label">Price</span><span>₹850 × 2</span></div>
+      <div class="bk-total"><span>Total</span><span>₹1,700</span></div>
+    </div>
+    <div style="margin-bottom:14px">
+      <label class="field-label">Select Date</label>
+      <input class="field-input" type="date" value="2026-08-17"/>
+    </div>
+    <div style="margin-bottom:20px">
+      <label class="field-label">Number of Guests</label>
+      <select class="field-input"><option>1 Adult</option><option selected>2 Adults</option><option>3 Adults</option><option>Family (4)</option></select>
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="closeModal('bookModal');showToast('🎉 Activity booked! Check email for confirmation.')">Confirm Booking — ₹1,700</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">TripGenius</div>
+    <div class="footer-links">
+      <a onclick="goTo('../index.html')">Home</a>
+      <a onclick="goTo('itinerary.html')">Itinerary</a>
+    </div>
+    <div class="footer-copy">© 2026 TripGenius</div>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script>
+function setTab(el) {
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  showToast(`🔍 Showing ${el.textContent} activities...`);
+}
+</script>
+</body>
+</html>

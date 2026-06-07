@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Chat — TripGenius</title>
+<link rel="stylesheet" href="../style.css"/>
+<style>
+.chat-layout { display:grid; grid-template-columns:280px 1fr; height:calc(100vh - 66px); }
+
+/* SIDEBAR */
+.chat-sidebar { background:var(--white); border-right:1px solid var(--border); display:flex; flex-direction:column; }
+.cs-head { padding:20px; border-bottom:1px solid var(--border); }
+.cs-head h3 { font-family:var(--font-display); font-weight:700; font-size:1.1rem; margin-bottom:12px; }
+.new-chat-btn {
+  width:100%; background:var(--accent); color:#fff; border:none;
+  padding:10px; border-radius:9px; font-size:.85rem; font-weight:600;
+  cursor:pointer; transition:var(--transition);
+}
+.new-chat-btn:hover { background:var(--accent2); }
+.chat-list { flex:1; overflow-y:auto; padding:12px; }
+.chat-item {
+  padding:11px 12px; border-radius:9px; cursor:pointer;
+  transition:var(--transition); margin-bottom:4px;
+}
+.chat-item:hover { background:var(--bg); }
+.chat-item.active { background:var(--accent-bg); }
+.ci-title { font-size:.85rem; font-weight:500; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ci-sub   { font-size:.72rem; color:var(--muted); }
+.cs-footer { padding:16px; border-top:1px solid var(--border); }
+.cs-user  { display:flex; align-items:center; gap:10px; }
+.cs-avatar { width:34px; height:34px; border-radius:50%; overflow:hidden; flex-shrink:0; }
+.cs-avatar img { width:100%; height:100%; object-fit:cover; }
+.cs-name  { font-size:.85rem; font-weight:600; }
+.cs-plan  { font-size:.72rem; color:var(--muted); }
+
+/* CHAT MAIN */
+.chat-main { display:flex; flex-direction:column; background:var(--bg); }
+.chat-topbar {
+  background:var(--white); border-bottom:1px solid var(--border);
+  padding:16px 24px; display:flex; align-items:center; justify-content:space-between;
+}
+.ct-ai { display:flex; align-items:center; gap:12px; }
+.ct-orb {
+  width:40px; height:40px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--gold));
+  display:grid; place-items:center; font-size:1.1rem; flex-shrink:0;
+}
+.ct-orb.thinking { animation:spin 1s linear infinite; }
+.ct-name  { font-weight:700; font-size:.92rem; }
+.ct-status { font-size:.75rem; color:var(--accent); display:flex; align-items:center; gap:5px; }
+.ct-status .online { width:6px; height:6px; background:var(--accent); border-radius:50%; }
+.ct-actions { display:flex; gap:8px; }
+
+/* Messages */
+.chat-messages { flex:1; overflow-y:auto; padding:24px; display:flex; flex-direction:column; gap:16px; }
+
+.msg { display:flex; gap:10px; max-width:75%; animation:fadeUp .3s ease both; }
+.msg.user { align-self:flex-end; flex-direction:row-reverse; }
+
+.msg-avatar { width:34px; height:34px; border-radius:50%; flex-shrink:0; display:grid; place-items:center; }
+.msg-avatar.ai   { background:linear-gradient(135deg,var(--accent),var(--gold)); font-size:.9rem; }
+.msg-avatar.user { background:var(--accent); color:#fff; font-size:.8rem; font-weight:700; }
+
+.msg-bubble {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:16px; padding:12px 16px; font-size:.88rem; line-height:1.6;
+  box-shadow:var(--shadow-sm);
+}
+.msg.user .msg-bubble { background:var(--accent); color:#fff; border-color:var(--accent); border-radius:16px 4px 16px 16px; }
+.msg.ai   .msg-bubble { border-radius:4px 16px 16px 16px; }
+.msg-time { font-size:.68rem; color:var(--muted); margin-top:4px; text-align:right; }
+.msg.user .msg-time { text-align:left; }
+
+/* Suggestion chips */
+.suggestions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.sug-chip {
+  background:var(--accent-bg); border:1.5px solid var(--accent-lt);
+  color:var(--accent); border-radius:20px; padding:6px 14px;
+  font-size:.78rem; font-weight:500; cursor:pointer; transition:var(--transition);
+}
+.sug-chip:hover { background:var(--accent-lt); }
+
+/* Quick replies */
+.quick-replies { padding:0 24px 12px; display:flex; gap:8px; flex-wrap:wrap; }
+.qr-chip {
+  background:var(--white); border:1.5px solid var(--border);
+  border-radius:20px; padding:7px 16px; font-size:.8rem; font-weight:500;
+  cursor:pointer; transition:var(--transition);
+}
+.qr-chip:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-bg); }
+
+/* Typing indicator */
+.typing { display:flex; align-items:center; gap:4px; padding:12px 16px; }
+.typing span {
+  width:7px; height:7px; background:var(--muted2); border-radius:50%;
+  animation:barDance .8s ease-in-out infinite;
+}
+.typing span:nth-child(2) { animation-delay:.15s; }
+.typing span:nth-child(3) { animation-delay:.30s; }
+
+/* Input bar */
+.chat-input-bar {
+  background:var(--white); border-top:1px solid var(--border);
+  padding:16px 24px; display:flex; gap:10px; align-items:flex-end;
+}
+.chat-input {
+  flex:1; background:var(--bg); border:1.5px solid var(--border);
+  border-radius:12px; padding:12px 16px; font-size:.92rem;
+  font-family:var(--font-body); outline:none; resize:none;
+  max-height:120px; transition:var(--transition); line-height:1.5;
+}
+.chat-input:focus { border-color:var(--accent); background:#fff; }
+.chat-input::placeholder { color:var(--muted2); }
+.send-btn {
+  width:44px; height:44px; background:var(--accent); color:#fff;
+  border:none; border-radius:11px; font-size:1rem; cursor:pointer;
+  transition:var(--transition); flex-shrink:0; display:grid; place-items:center;
+}
+.send-btn:hover { background:var(--accent2); transform:scale(1.05); }
+.attach-btn {
+  width:44px; height:44px; background:var(--bg); color:var(--muted);
+  border:1.5px solid var(--border); border-radius:11px; font-size:1rem;
+  cursor:pointer; transition:var(--transition); flex-shrink:0;
+  display:grid; place-items:center;
+}
+.attach-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+/* Card inside message */
+.msg-card {
+  background:var(--bg); border:1px solid var(--border);
+  border-radius:10px; padding:12px 14px; margin-top:10px; font-size:.82rem;
+}
+.msg-card-title { font-weight:700; margin-bottom:6px; font-size:.88rem; }
+.msg-card-row { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border); }
+.msg-card-row:last-child { border:none; }
+
+@media(max-width:768px) {
+  .chat-layout { grid-template-columns:1fr; }
+  .chat-sidebar { display:none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('../index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a onclick="goTo('../index.html')">Home</a></li>
+    <li><a onclick="goTo('dashboard.html')">Dashboard</a></li>
+    <li><a class="active">AI Chat</a></li>
+    <li><a onclick="goTo('profile.html')">Profile</a></li>
+  </ul>
+  <button class="nav-cta" onclick="goTo('itinerary.html')">View Itinerary →</button>
+</nav>
+
+<div class="chat-layout">
+
+  <!-- SIDEBAR -->
+  <div class="chat-sidebar">
+    <div class="cs-head">
+      <h3>💬 Conversations</h3>
+      <button class="new-chat-btn" onclick="clearChat()">+ New Conversation</button>
+    </div>
+    <div class="chat-list">
+      <div class="chat-item active">
+        <div class="ci-title">🏖️ Bali Trip Planning</div>
+        <div class="ci-sub">Just now · AI Assistant</div>
+      </div>
+      <div class="chat-item">
+        <div class="ci-title">🗼 Paris Itinerary Help</div>
+        <div class="ci-sub">Dec 20 · AI Assistant</div>
+      </div>
+      <div class="chat-item">
+        <div class="ci-title">✈️ Cheap flights to Tokyo</div>
+        <div class="ci-sub">Mar 5 · AI Assistant</div>
+      </div>
+      <div class="chat-item">
+        <div class="ci-title">🌍 Visa for Indonesia</div>
+        <div class="ci-sub">2 days ago · AI Assistant</div>
+      </div>
+      <div class="chat-item">
+        <div class="ci-title">🏨 Budget hotels Singapore</div>
+        <div class="ci-sub">Last week · AI Assistant</div>
+      </div>
+    </div>
+    <div class="cs-footer">
+      <div class="cs-user">
+        <div class="cs-avatar"><img data-unsplash="man portrait" data-w="68" data-h="68" alt="User"/></div>
+        <div><div class="cs-name">Rehan Ahmed</div><div class="cs-plan">Free Plan · 7/10 chats</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT MAIN -->
+  <div class="chat-main">
+
+    <!-- TOP BAR -->
+    <div class="chat-topbar">
+      <div class="ct-ai">
+        <div class="ct-orb">🤖</div>
+        <div>
+          <div class="ct-name">TripGenius AI</div>
+          <div class="ct-status"><span class="online"></span> Online · Ready to help</div>
+        </div>
+      </div>
+      <div class="ct-actions">
+        <button class="attach-btn" onclick="showToast('📎 Attach file...')">📎</button>
+        <button class="attach-btn" onclick="showToast('🔗 Chat link copied!')">🔗</button>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="chat-messages" id="chatMessages">
+
+      <!-- AI welcome -->
+      <div class="msg ai">
+        <div class="msg-avatar ai">🤖</div>
+        <div>
+          <div class="msg-bubble">
+            👋 Hello Rehan! I'm your <strong>TripGenius AI Assistant</strong>. I can help you with:
+            <br><br>
+            ✈️ Plan complete trip itineraries<br>
+            🏨 Find best hotels for your budget<br>
+            💱 Currency & budget calculations<br>
+            🌤️ Weather info for destinations<br>
+            🎒 Custom packing lists<br>
+            📋 Visa & travel requirements<br><br>
+            What would you like help with today?
+            <div class="suggestions">
+              <div class="sug-chip" onclick="sendQuick('Plan my Bali trip')">🏖️ Plan Bali trip</div>
+              <div class="sug-chip" onclick="sendQuick('Find cheap flights')">✈️ Cheap flights</div>
+              <div class="sug-chip" onclick="sendQuick('What should I pack?')">🎒 Packing help</div>
+            </div>
+          </div>
+          <div class="msg-time">Just now</div>
+        </div>
+      </div>
+
+      <!-- User message -->
+      <div class="msg user">
+        <div class="msg-avatar user">R</div>
+        <div>
+          <div class="msg-bubble">I'm going to Bali for 5 days in August. What should I know?</div>
+          <div class="msg-time">2 min ago</div>
+        </div>
+      </div>
+
+      <!-- AI response -->
+      <div class="msg ai">
+        <div class="msg-avatar ai">🤖</div>
+        <div>
+          <div class="msg-bubble">
+            Great choice! 🏖️ Here's everything you need to know for <strong>Bali in August</strong>:
+            <br><br>
+            🌤️ <strong>Weather:</strong> August is dry season — perfect! 28°C, sunny, low humidity.<br>
+            💰 <strong>Budget tip:</strong> ₹42,000 is ideal for 5 days with mid-range accommodation.<br>
+            🛕 <strong>Culture:</strong> Always carry a sarong for temple visits.<br>
+            💳 <strong>Money:</strong> Use ATMs in Seminyak/Ubud. Avoid airport exchange.<br>
+            🚗 <strong>Transport:</strong> Use Grab app — safer than taxis.<br>
+            💧 <strong>Health:</strong> Only drink bottled water!
+            <div class="msg-card">
+              <div class="msg-card-title">📊 Quick Budget Estimate</div>
+              <div class="msg-card-row"><span>Flight (BOM-DPS)</span><span style="font-weight:600">₹14,000</span></div>
+              <div class="msg-card-row"><span>Hotel (5 nights)</span><span style="font-weight:600">₹12,000</span></div>
+              <div class="msg-card-row"><span>Food & Activities</span><span style="font-weight:600">₹12,000</span></div>
+              <div class="msg-card-row"><span><strong>Total</strong></span><span style="font-weight:700;color:var(--accent)">₹38,000–42,000</span></div>
+            </div>
+          </div>
+          <div class="msg-time">Just now</div>
+        </div>
+      </div>
+
+      <!-- User message 2 -->
+      <div class="msg user">
+        <div class="msg-avatar user">R</div>
+        <div>
+          <div class="msg-bubble">What is 42000 INR in Indonesian Rupiah?</div>
+          <div class="msg-time">1 min ago</div>
+        </div>
+      </div>
+
+      <!-- AI currency response -->
+      <div class="msg ai">
+        <div class="msg-avatar ai">🤖</div>
+        <div>
+          <div class="msg-bubble">
+            💱 <strong>Currency Conversion</strong><br><br>
+            <strong>₹42,000 INR = Rp 79,94,100 IDR</strong><br><br>
+            📊 Current rate: 1 INR = 190.5 IDR<br>
+            💡 Tip: Use your Indian debit card at BCA or Mandiri ATMs in Bali for the best rates. Avoid money changers near tourist spots!
+          </div>
+          <div class="msg-time">Just now</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- QUICK REPLIES -->
+    <div class="quick-replies">
+      <div class="qr-chip" onclick="sendQuick('Show me a 5-day itinerary')">📅 5-day itinerary</div>
+      <div class="qr-chip" onclick="sendQuick('Best hotels in Seminyak')">🏨 Best hotels</div>
+      <div class="qr-chip" onclick="sendQuick('Do I need a visa?')">📋 Visa info</div>
+      <div class="qr-chip" onclick="sendQuick('What to pack for Bali?')">🎒 Packing list</div>
+      <div class="qr-chip" onclick="sendQuick('Top things to do in Bali')">🗺️ Top activities</div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="chat-input-bar">
+      <button class="attach-btn" onclick="showToast('📎 Attach...')">📎</button>
+      <textarea class="chat-input" id="chatInput" rows="1" placeholder="Ask me anything about your trip..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="../app.js"></script>
+<script>
+const RESPONSES = {
+  default: [
+    "That's a great question! Let me help you with that. Based on your Bali trip details, I'd recommend booking your activities at least 2 weeks in advance, especially for the Kecak Fire Dance at Uluwatu. 🎭",
+    "For your Bali trip, I suggest checking out Tegalalang Rice Terrace early morning (before 9 AM) to avoid crowds and get the best photos! 📸",
+    "Great idea! I can generate a detailed plan for that. Would you also like me to estimate the budget and find hotels nearby? 🏨",
+    "Based on current prices, your budget of ₹42,000 is perfect for Bali in August. You'll have a comfortable trip with mid-range hotels and great food! 💰",
+  ],
+  visa: "📋 <strong>Visa Info for Bali:</strong><br><br>Indian passport holders get <strong>Visa on Arrival</strong> at Bali airport!<br><br>✅ 30 days stay<br>💰 Cost: ~₹2,200 (500,000 IDR)<br>📄 Need: Return ticket + hotel booking<br>💵 Pay in USD/IDR at airport counter",
+  pack: "🎒 <strong>Bali Packing Essentials:</strong><br><br>👕 Light cotton clothes (×5)<br>🩱 Swimwear (×2)<br>🧣 Sarong for temples<br>☀️ Sunscreen SPF 50+<br>🦟 Mosquito repellent<br>💊 Basic medicines<br>🔌 Universal adapter<br>📄 Passport + copies",
+  hotel: "🏨 <strong>Best Hotels in Seminyak:</strong><br><br>🥇 The Layar Villas — ₹2,400/night (Private pool)<br>🥈 W Bali Seminyak — ₹4,800/night (Luxury)<br>🥉 Katamama Hotel — ₹3,200/night (Boutique)<br>💡 AI Tip: Book The Layar for best value!",
+};
+
+function getResponse(msg) {
+  const lower = msg.toLowerCase();
+  if (lower.includes('visa')) return RESPONSES.visa;
+  if (lower.includes('pack')) return RESPONSES.pack;
+  if (lower.includes('hotel')) return RESPONSES.hotel;
+  return RESPONSES.default[Math.floor(Math.random() * RESPONSES.default.length)];
+}
+
+function addMessage(text, isUser) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${isUser ? 'user' : 'ai'}`;
+  div.innerHTML = `
+    <div class="msg-avatar ${isUser ? 'user' : 'ai'}">${isUser ? 'R' : '🤖'}</div>
+    <div>
+      <div class="msg-bubble">${text}</div>
+      <div class="msg-time">Just now</div>
+    </div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showTyping() {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ai'; div.id = 'typingIndicator';
+  div.innerHTML = `<div class="msg-avatar ai">🤖</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  addMessage(text, true);
+  showTyping();
+  setTimeout(() => {
+    hideTyping();
+    addMessage(getResponse(text), false);
+  }, 1400);
+}
+
+function sendQuick(text) {
+  addMessage(text, true);
+  showTyping();
+  setTimeout(() => { hideTyping(); addMessage(getResponse(text), false); }, 1400);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function clearChat() {
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML = '';
+  addMessage("👋 New conversation started! How can I help you plan your next adventure?", false);
+}
+</script>
+</body>
+</html>

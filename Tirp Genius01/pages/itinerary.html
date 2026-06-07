@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Itinerary — TripGenius</title>
+<link rel="stylesheet" href="../style.css"/>
+<style>
+/* ── HEADER ── */
+.itin-header {
+  background: var(--white); border-bottom: 1px solid var(--border); padding: 32px 48px;
+}
+.itin-meta { max-width: 1100px; margin: 0 auto; }
+.breadcrumb { font-size: .78rem; color: var(--muted); margin-bottom: 14px; }
+.breadcrumb span { color: var(--accent); cursor: pointer; }
+.itin-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.itin-title { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; margin-bottom: 5px; }
+.itin-sub   { font-size: .88rem; color: var(--muted); }
+.itin-actions { display: flex; gap: 9px; flex-wrap: wrap; flex-shrink: 0; }
+.act-btn {
+  padding: 9px 18px; border-radius: 9px; font-size: .83rem; font-weight: 600;
+  border: 1.5px solid var(--border); background: var(--white); cursor: pointer;
+  transition: var(--transition); display: flex; align-items: center; gap: 6px;
+}
+.act-btn:hover { border-color: var(--accent); color: var(--accent); }
+.act-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.act-btn.primary:hover { background: var(--accent2); }
+
+.itin-chips { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.i-chip {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 13px; font-size: .8rem;
+}
+.i-chip .ic { color: var(--accent); }
+
+/* ── BODY LAYOUT ── */
+.itin-body { max-width: 1100px; margin: 32px auto; padding: 0 48px 60px; display: grid; grid-template-columns: 1fr 300px; gap: 28px; }
+
+/* ── HERO IMAGE ── */
+.dest-hero { height: 260px; border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 28px; position: relative; }
+.dest-hero img { width: 100%; height: 100%; object-fit: cover; }
+.dest-hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.5), transparent);
+  display: flex; align-items: flex-end; padding: 20px 24px;
+}
+.dest-hero-text { color: #fff; }
+.dest-hero-text h2 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; }
+.dest-hero-text p  { font-size: .82rem; opacity: .85; }
+
+/* ── DAYS ── */
+.day-block { margin-bottom: 32px; }
+.day-label { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.day-num {
+  width: 38px; height: 38px; background: var(--accent); color: #fff;
+  border-radius: 10px; display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; flex-shrink: 0;
+}
+.day-name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; }
+.day-date { font-size: .78rem; color: var(--muted); }
+
+.activity-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px;
+  display: flex; gap: 14px; margin-bottom: 10px; cursor: pointer;
+  transition: var(--transition);
+}
+.activity-card:hover { box-shadow: var(--shadow); border-color: var(--border2); transform: translateX(4px); }
+.ac-time { font-size: .75rem; color: var(--muted); font-weight: 600; text-align: center; min-width: 44px; padding-top: 2px; }
+.ac-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.ac-info { flex: 1; }
+.ac-name { font-weight: 600; font-size: .92rem; margin-bottom: 3px; }
+.ac-desc { font-size: .8rem; color: var(--muted); line-height: 1.55; }
+.ac-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.ac-tag  { font-size: .68rem; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+.tag-food  { background: var(--gold-lt);   color: #9a6f0a; }
+.tag-sight { background: var(--sky-lt);    color: #2563a8; }
+.tag-stay  { background: var(--accent-lt); color: var(--accent); }
+.tag-move  { background: var(--bg2);       color: var(--muted); }
+
+/* ── SIDEBAR ── */
+.sidebar-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px;
+}
+.sc-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+
+/* Weather Widget */
+.weather-widget {
+  background: linear-gradient(135deg, #1e6091, #4a90d9);
+  border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; color: #fff;
+}
+.ww-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.ww-dest { font-size: .78rem; opacity: .8; margin-bottom: 4px; }
+.ww-temp { font-family: var(--font-display); font-size: 3.2rem; font-weight: 700; line-height: 1; }
+.ww-desc { font-size: .85rem; opacity: .9; margin-top: 4px; }
+.ww-icon { font-size: 3rem; }
+.ww-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ww-stat { background: rgba(255,255,255,.12); border-radius: 8px; padding: 9px 12px; }
+.ww-stat .ws-label { font-size: .68rem; opacity: .75; margin-bottom: 2px; }
+.ww-stat .ws-val   { font-size: .92rem; font-weight: 600; }
+.ww-forecast { display: flex; gap: 8px; margin-top: 12px; }
+.wf-day {
+  flex: 1; background: rgba(255,255,255,.1); border-radius: 8px;
+  padding: 7px 4px; text-align: center; font-size: .72rem;
+}
+.wf-day .wfd { opacity: .7; margin-bottom: 4px; }
+.wf-day .wfi { font-size: 1rem; }
+.wf-day .wft { font-weight: 600; margin-top: 2px; }
+
+/* Currency Converter */
+.currency-widget { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+.cc-row { display: grid; grid-template-columns: 1fr 36px 1fr; gap: 8px; align-items: end; margin-bottom: 14px; }
+.cc-swap-btn {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--accent-bg);
+  border: 1.5px solid var(--accent-lt); display: grid; place-items: center;
+  cursor: pointer; font-size: .9rem; transition: var(--transition);
+}
+.cc-swap-btn:hover { background: var(--accent-lt); transform: rotate(180deg); }
+.cc-result {
+  background: var(--accent-bg); border: 1px solid var(--accent-lt);
+  border-radius: 9px; padding: 12px 14px; text-align: center;
+}
+.cc-result .from { font-size: .8rem; color: var(--muted); }
+.cc-result .to   { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.cc-result .rate { font-size: .72rem; color: var(--muted); margin-top: 3px; }
+.cc-rates { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cc-rate-chip {
+  background: var(--bg2); border-radius: 6px; padding: 4px 10px;
+  font-size: .72rem; display: flex; gap: 4px; align-items: center;
+}
+.cc-rate-chip span { color: var(--muted); }
+
+/* Budget */
+.budget-row  { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 9px; }
+.budget-row .label { color: var(--muted); }
+.budget-row .value { font-weight: 600; }
+.budget-total {
+  display: flex; justify-content: space-between;
+  padding-top: 12px; border-top: 1px solid var(--border);
+  font-family: var(--font-display); font-size: 1.1rem; font-weight: 700;
+}
+
+/* Share modal content */
+.share-options { display: flex; flex-direction: column; gap: 10px; }
+.share-option {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  border: 1.5px solid var(--border); border-radius: var(--radius); cursor: pointer;
+  transition: var(--transition); font-size: .88rem; font-weight: 500;
+  background: var(--white);
+}
+.share-option:hover { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+.share-option .so-icon { font-size: 1.3rem; }
+.share-link-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; padding: 11px 14px; display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.share-link-box input { flex: 1; background: none; border: none; outline: none; font-size: .82rem; color: var(--muted); font-family: monospace; }
+.share-link-box button { background: var(--accent); color: #fff; border: none; border-radius: 7px; padding: 6px 14px; font-size: .78rem; font-weight: 600; cursor: pointer; }
+
+@media (max-width:900px) {
+  .itin-header { padding: 24px 20px; }
+  .itin-body { grid-template-columns: 1fr; padding: 0 20px 40px; }
+  .itin-top { flex-direction: column; }
+  .itin-actions { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('../index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a data-page="index.html"      onclick="goTo('../index.html')">Home</a></li>
+    <li><a data-page="search.html"     onclick="goTo('search.html')">Explore</a></li>
+    <li><a data-page="flights.html"    onclick="goTo('flights.html')">Flights</a></li>
+    <li><a data-page="hotels.html"     onclick="goTo('hotels.html')">Hotels</a></li>
+    <li><a data-page="itinerary.html" class="active">Itinerary</a></li>
+  </ul>
+  <button class="nav-cta" onclick="openModal('shareModal')">🔗 Share Trip</button>
+</nav>
+
+<!-- HEADER -->
+<div class="itin-header">
+  <div class="itin-meta anim-fade-up">
+    <div class="breadcrumb">Home › <span onclick="goTo('search.html')">Explore</span> › Bali Itinerary</div>
+    <div class="itin-top">
+      <div>
+        <div class="itin-title">🏖️ Bali, Indonesia — 5 Days</div>
+        <div class="itin-sub">AI-generated itinerary · Updated just now · Budget ₹42,000 · 2 adults</div>
+      </div>
+      <div class="itin-actions">
+        <button class="act-btn" onclick="openModal('shareModal')">🔗 Share</button>
+        <button class="act-btn" onclick="goTo('dayplan.html')">📅 Day Plan</button>
+        <button class="act-btn" onclick="goTo('packing.html')">🎒 Packing</button>
+        <button class="act-btn primary" onclick="showToast('📄 PDF downloading...')">⬇ Download PDF</button>
+      </div>
+    </div>
+    <div class="itin-chips">
+      <div class="i-chip"><span class="ic">📅</span> Aug 15–20, 2026</div>
+      <div class="i-chip"><span class="ic">👥</span> 2 Travellers</div>
+      <div class="i-chip"><span class="ic">💰</span> ₹42,000 budget</div>
+      <div class="i-chip"><span class="ic">✈️</span> Mumbai → Bali</div>
+      <div class="i-chip"><span class="ic">🌤️</span> 28°C, Sunny</div>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="itin-body">
+
+  <!-- DAYS -->
+  <div>
+    <!-- Hero image -->
+    <div class="dest-hero reveal">
+      <img data-unsplash="bali beach sunset indonesia" data-w="900" data-h="520" alt="Bali"/>
+      <div class="dest-hero-overlay">
+        <div class="dest-hero-text">
+          <h2>Bali, Indonesia</h2>
+          <p>5 days · 18 activities · AI curated</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 1 -->
+    <div class="day-block reveal">
+      <div class="day-label">
+        <div class="day-num">1</div>
+        <div><div class="day-name">Arrival & Seminyak</div><div class="day-date">Aug 15 · Saturday</div></div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-time">10:00<br>AM</div>
+        <div class="ac-dot" style="background:var(--sky)"></div>
+        <div class="ac-info">
+          <div class="ac-name">✈️ Arrive at Ngurah Rai Airport</div>
+          <div class="ac-desc">Land at Bali International Airport. Immigration & baggage collection. Pre-booked Bluebird taxi to Seminyak (~45 min, ₹400).</div>
+          <div class="ac-tags"><span class="ac-tag tag-move">Transport</span></div>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-time">1:00<br>PM</div>
+        <div class="ac-dot" style="background:var(--accent)"></div>
+        <div class="ac-info">
+          <div class="ac-name">🏨 Check-in: The Layar Villa</div>
+          <div class="ac-desc">Private pool villa in Seminyak. Freshen up and relax. Complimentary welcome drink included.</div>
+          <div class="ac-tags"><span class="ac-tag tag-stay">Stay</span></div>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-time">7:00<br>PM</div>
+        <div class="ac-dot" style="background:var(--gold)"></div>
+        <div class="ac-info">
+          <div class="ac-name">🌅 Seminyak Beach Sunset + Dinner</div>
+          <div class="ac-desc">Watch the iconic Bali sunset at Seminyak Beach. Dinner at Métis Restaurant — try the Balinese grilled fish with lemongrass.</div>
+          <div class="ac-tags"><span class="ac-tag tag-sight">Sightseeing</span><span class="ac-tag tag-food">Food</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-block reveal">
+      <div class="day-label">
+        <div class="day-num">2</div>
+        <div><div class="day-name">Ubud & Rice Terraces</div><div class="day-date">Aug 16 · Sunday</div></div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-time">8:00<br>AM</div>
+        <div class="ac-dot" style="background:var(--gold)"></div>
+        <div class="ac-info">
+          <div class="ac-name">🥥 Breakfast at Locavore</div>
+          <div class="ac-desc">Famous farm-to-table breakfast. Try the coconut smoothie bowl and traditional Nasi Goreng. ₹600/person.</div>
+          <div class="ac-tags"><span class="ac-tag tag-food">Food</span></div>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-time">10:00<br>AM</div>
+        <div class="ac-dot" style="background:var(--sky)"></div>
+        <div class="ac-info">
+          <div class="ac-name">🌾 Tegalalang Rice Terrace</div>
+          <div class="ac-desc">Walk through UNESCO-listed emerald rice terraces. Best photo spot in Bali. Admission: ₹150.</div>
+          <div class="ac-tags"><span class="ac-tag tag-sight">Sightseeing</span></div>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-time">3:00<br>PM</div>
+        <div class="ac-dot" style="background:var(--sky)"></div>
+        <div class="ac-info">
+          <div class="ac-name">🐒 Sacred Monkey Forest Sanctuary</div>
+          <div class="ac-desc">Ancient temple complex with 700+ Balinese long-tailed macaques. Keep bags zipped! Entry: ₹200.</div>
+          <div class="ac-tags"><span class="ac-tag tag-sight">Sightseeing</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-block reveal">
+      <div class="day-label">
+        <div class="day-num">3</div>
+        <div><div class="day-name">Temples & Culture</div><div class="day-date">Aug 17 · Monday</div></div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-time">7:00<br>AM</div>
+        <div class="ac-dot" style="background:var(--sky)"></div>
+        <div class="ac-info">
+          <div class="ac-name">🛕 Tanah Lot Temple at Sunrise</div>
+          <div class="ac-desc">Most iconic sea temple in Bali. Arrive early for golden light and zero crowds. Entry: ₹250. Sarong required.</div>
+          <div class="ac-tags"><span class="ac-tag tag-sight">Sightseeing</span></div>
+        </div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-time">2:00<br>PM</div>
+        <div class="ac-dot" style="background:var(--gold)"></div>
+        <div class="ac-info">
+          <div class="ac-name">🎨 Traditional Balinese Cooking Class</div>
+          <div class="ac-desc">Learn to cook 5 Balinese dishes from scratch. Market visit included. 3-hour class. ₹1,500/person.</div>
+          <div class="ac-tags"><span class="ac-tag tag-food">Food</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-tip reveal">
+      <span style="font-size:1.1rem">🤖</span>
+      <p><strong>AI Tip:</strong> Days 4 & 5 include Kuta Beach, Uluwatu Cliff Temple (sunset Kecak fire dance), spa day, and departure. Download the full PDF for the complete itinerary!</p>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div>
+
+    <!-- WEATHER WIDGET -->
+    <div class="weather-widget reveal">
+      <div class="ww-top">
+        <div>
+          <div class="ww-dest">📍 Bali, Indonesia</div>
+          <div class="ww-temp">28°C</div>
+          <div class="ww-desc">☀️ Sunny & Warm</div>
+        </div>
+        <div class="ww-icon">☀️</div>
+      </div>
+      <div class="ww-grid">
+        <div class="ww-stat"><div class="ws-label">Humidity</div><div class="ws-val">75%</div></div>
+        <div class="ww-stat"><div class="ws-label">Wind</div><div class="ws-val">12 km/h</div></div>
+        <div class="ww-stat"><div class="ws-label">Rain Chance</div><div class="ws-val">20%</div></div>
+        <div class="ww-stat"><div class="ws-label">UV Index</div><div class="ws-val">High 🌞</div></div>
+      </div>
+      <div class="ww-forecast">
+        <div class="wf-day"><div class="wfd">Fri</div><div class="wfi">☀️</div><div class="wft">29°</div></div>
+        <div class="wf-day"><div class="wfd">Sat</div><div class="wfi">⛅</div><div class="wft">27°</div></div>
+        <div class="wf-day"><div class="wfd">Sun</div><div class="wfi">🌦️</div><div class="wft">26°</div></div>
+        <div class="wf-day"><div class="wfd">Mon</div><div class="wfi">☀️</div><div class="wft">28°</div></div>
+        <div class="wf-day"><div class="wfd">Tue</div><div class="wfi">☀️</div><div class="wft">30°</div></div>
+      </div>
+    </div>
+
+    <!-- CURRENCY CONVERTER -->
+    <div class="currency-widget reveal">
+      <div class="sc-title">💱 Currency Converter</div>
+      <div class="cc-row">
+        <div>
+          <label class="field-label">Amount</label>
+          <input class="field-input" type="number" id="ccAmount" value="10000" oninput="convertCurr()"/>
+        </div>
+        <div style="display:flex;align-items:flex-end;padding-bottom:2px">
+          <div class="cc-swap-btn" onclick="swapCurr()">⇄</div>
+        </div>
+        <div>
+          <label class="field-label">To</label>
+          <select class="field-input" id="ccTo" onchange="convertCurr()">
+            <option value="IDR" selected>IDR — Rupiah</option>
+            <option value="USD">USD — Dollar</option>
+            <option value="EUR">EUR — Euro</option>
+            <option value="SGD">SGD — S$ Dollar</option>
+          </select>
+        </div>
+      </div>
+      <div class="cc-result">
+        <div class="from" id="ccFrom">₹10,000 INR =</div>
+        <div class="to"   id="ccToVal">Rp 19,05,000</div>
+        <div class="rate" id="ccRate">1 INR = 190.5 IDR · Live rate</div>
+      </div>
+      <div class="cc-rates">
+        <div class="cc-rate-chip">🇺🇸 <span>1 INR =</span> $0.012</div>
+        <div class="cc-rate-chip">🇪🇺 <span>1 INR =</span> €0.011</div>
+        <div class="cc-rate-chip">🇮🇩 <span>1 INR =</span> Rp190</div>
+      </div>
+    </div>
+
+    <!-- BUDGET -->
+    <div class="sidebar-card reveal">
+      <div class="sc-title">💰 Budget Breakdown</div>
+      <div class="budget-row"><span class="label">✈️ Flights</span><span class="value">₹14,000</span></div>
+      <div class="budget-row"><span class="label">🏨 Hotels (5N)</span><span class="value">₹12,000</span></div>
+      <div class="budget-row"><span class="label">🍽️ Food & Drinks</span><span class="value">₹8,000</span></div>
+      <div class="budget-row"><span class="label">🎟️ Activities</span><span class="value">₹4,000</span></div>
+      <div class="budget-row"><span class="label">🚌 Transport</span><span class="value">₹3,000</span></div>
+      <div class="budget-row"><span class="label">🛍️ Shopping</span><span class="value">₹1,000</span></div>
+      <div class="budget-total"><span>Total</span><span>₹42,000</span></div>
+    </div>
+
+    <!-- QUICK LINKS -->
+    <div class="sidebar-card reveal">
+      <div class="sc-title">🔗 Quick Links</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn-outline-sm" style="text-align:left" onclick="goTo('flights.html')">✈️ Book Flights</button>
+        <button class="btn-outline-sm" style="text-align:left" onclick="goTo('hotels.html')">🏨 Book Hotels</button>
+        <button class="btn-outline-sm" style="text-align:left" onclick="goTo('dayplan.html')">📅 Day-by-Day Plan</button>
+        <button class="btn-outline-sm" style="text-align:left" onclick="goTo('packing.html')">🎒 Packing List</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🔗 Share This Trip</div>
+      <button class="modal-close" onclick="closeModal('shareModal')">✕</button>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:20px">Share your Bali itinerary with friends and family!</p>
+    <div class="share-options">
+      <div class="share-option" onclick="shareWhatsApp()"><span class="so-icon">💬</span> Share via WhatsApp</div>
+      <div class="share-option" onclick="shareEmail()"><span class="so-icon">📧</span> Share via Email</div>
+      <div class="share-option" onclick="shareToast('📸 Screenshot saved!')"><span class="so-icon">📸</span> Save as Image</div>
+      <div class="share-option" onclick="showToast('📄 PDF downloading...')"><span class="so-icon">📄</span> Download as PDF</div>
+    </div>
+    <div class="share-link-box">
+      <input type="text" id="shareLinkInput" value="https://tripgenius.app/trip/bali-5d-aug2026" readonly/>
+      <button onclick="copyShareLink()">Copy</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">TripGenius</div>
+    <div class="footer-links">
+      <a onclick="goTo('../index.html')">Home</a>
+      <a onclick="goTo('flights.html')">Flights</a>
+      <a onclick="goTo('hotels.html')">Hotels</a>
+    </div>
+    <div class="footer-copy">© 2026 TripGenius</div>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script>
+// Currency converter
+const CONV = { INR:1, IDR:190.5, USD:0.012, EUR:0.011, SGD:0.016 };
+const SYMBOLS = { INR:'₹', IDR:'Rp', USD:'$', EUR:'€', SGD:'S$' };
+
+function convertCurr() {
+  const amount = parseFloat(document.getElementById('ccAmount').value) || 0;
+  const to = document.getElementById('ccTo').value;
+  const result = (amount * CONV[to]).toFixed(0);
+  document.getElementById('ccFrom').textContent = `₹${amount.toLocaleString('en-IN')} INR =`;
+  document.getElementById('ccToVal').textContent = `${SYMBOLS[to]}${Number(result).toLocaleString()}`;
+  document.getElementById('ccRate').textContent  = `1 INR = ${CONV[to]} ${to} · Live rate`;
+}
+
+function swapCurr() {
+  showToast('↔ Swapped currencies!');
+  convertCurr();
+}
+
+// Share
+function shareWhatsApp() { showToast('💬 Opening WhatsApp...'); closeModal('shareModal'); }
+function shareEmail()     { showToast('📧 Opening email...'); closeModal('shareModal'); }
+function shareToast(msg)  { showToast(msg); closeModal('shareModal'); }
+function copyShareLink() {
+  const input = document.getElementById('shareLinkInput');
+  input.select();
+  navigator.clipboard.writeText(input.value).catch(() => {});
+  showToast('🔗 Link copied to clipboard!');
+}
+
+// Init
+convertCurr();
+</script>
+</body>
+</html>

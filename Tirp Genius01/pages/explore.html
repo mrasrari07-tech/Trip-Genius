@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Explore — TripGenius</title>
+<link rel="stylesheet" href="../style.css"/>
+<style>
+/* ── HERO ── */
+.explore-hero {
+  position:relative; height:500px; overflow:hidden;
+}
+.explore-hero img {
+  width:100%; height:100%; object-fit:cover;
+  animation: slowZoom 12s ease-in-out infinite alternate;
+}
+@keyframes slowZoom { from{transform:scale(1)} to{transform:scale(1.06)} }
+.eh-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to bottom, rgba(0,0,0,.2) 0%, rgba(0,0,0,.6) 100%);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; padding:24px;
+}
+.eh-tag { background:rgba(255,255,255,.15); color:#fff; font-size:.75rem; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; padding:5px 16px; border-radius:20px; margin-bottom:16px; backdrop-filter:blur(6px); display:inline-block; }
+.eh-h1  { font-family:var(--font-display); font-size:clamp(2.4rem,6vw,4rem); font-weight:700; color:#fff; margin-bottom:10px; }
+.eh-p   { color:rgba(255,255,255,.8); font-size:1rem; margin-bottom:28px; max-width:500px; }
+.eh-btns { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+.btn-white-full {
+  background:#fff; color:var(--accent); border:none;
+  padding:12px 28px; border-radius:10px; font-size:.92rem; font-weight:700;
+  cursor:pointer; transition:var(--transition);
+}
+.btn-white-full:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.2); }
+.btn-outline-white {
+  background:rgba(255,255,255,.15); color:#fff;
+  border:1.5px solid rgba(255,255,255,.5);
+  padding:12px 24px; border-radius:10px; font-size:.92rem; font-weight:600;
+  cursor:pointer; transition:var(--transition); backdrop-filter:blur(4px);
+}
+.btn-outline-white:hover { background:rgba(255,255,255,.25); }
+
+/* Scroll indicator */
+.scroll-down {
+  position:absolute; bottom:20px; left:50%; transform:translateX(-50%);
+  color:rgba(255,255,255,.7); font-size:.75rem; text-align:center;
+  animation:bounce 2s infinite;
+}
+@keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-6px)} }
+
+/* Category strip */
+.cat-strip {
+  background:var(--white); border-bottom:1px solid var(--border);
+  padding:0 48px; overflow-x:auto;
+}
+.cat-strip-inner { max-width:1100px; margin:0 auto; display:flex; gap:4px; }
+.cs-tab {
+  padding:16px 20px; border-bottom:2px solid transparent;
+  font-size:.85rem; font-weight:600; color:var(--muted);
+  cursor:pointer; white-space:nowrap; transition:var(--transition);
+  display:flex; align-items:center; gap:7px; flex-shrink:0;
+}
+.cs-tab:hover { color:var(--text); }
+.cs-tab.on { color:var(--accent); border-bottom-color:var(--accent); }
+
+/* Body */
+.explore-body { max-width:1100px; margin:0 auto; padding:48px 48px 60px; }
+
+/* Masonry-style featured grid */
+.featured-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  grid-template-rows:240px 240px;
+  gap:14px;
+  margin-bottom:48px;
+}
+.fg-item { border-radius:var(--radius-lg); overflow:hidden; position:relative; cursor:pointer; }
+.fg-item img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+.fg-item:hover img { transform:scale(1.06); }
+.fg-item.big { grid-column:span 2; grid-row:span 2; }
+.fg-item.tall { grid-row:span 2; }
+.fg-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.65) 0%, transparent 55%);
+}
+.fg-content { position:absolute; bottom:16px; left:16px; right:16px; color:#fff; }
+.fg-name    { font-family:var(--font-display); font-size:1.3rem; font-weight:700; margin-bottom:2px; }
+.fg-sub     { font-size:.75rem; opacity:.85; }
+.fg-badge {
+  position:absolute; top:12px; left:12px;
+  font-size:.68rem; font-weight:700; padding:4px 10px; border-radius:20px;
+  backdrop-filter:blur(6px);
+}
+
+/* Section heading */
+.sec-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:24px; }
+.sec-title { font-family:var(--font-display); font-size:1.8rem; font-weight:700; }
+
+/* Horizontal scroll cards */
+.h-scroll { display:flex; gap:16px; overflow-x:auto; padding-bottom:8px; scroll-snap-type:x mandatory; }
+.h-scroll::-webkit-scrollbar { height:4px; }
+.h-scroll::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+.hs-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); overflow:hidden; flex-shrink:0;
+  width:220px; cursor:pointer; transition:var(--transition);
+  scroll-snap-align:start;
+}
+.hs-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+.hs-cover { height:140px; overflow:hidden; position:relative; }
+.hs-cover img { width:100%; height:100%; object-fit:cover; transition:transform .4s; }
+.hs-card:hover .hs-cover img { transform:scale(1.07); }
+.hs-body { padding:12px 14px; }
+.hs-name  { font-family:var(--font-display); font-size:.95rem; font-weight:700; margin-bottom:3px; }
+.hs-loc   { font-size:.72rem; color:var(--muted); margin-bottom:8px; }
+.hs-price { font-weight:700; font-size:.88rem; color:var(--accent); }
+
+/* Mood-based section */
+.mood-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:48px; }
+.mood-card {
+  border-radius:var(--radius-lg); overflow:hidden; position:relative;
+  height:180px; cursor:pointer; transition:var(--transition);
+}
+.mood-card:hover { transform:scale(1.02); box-shadow:var(--shadow-lg); }
+.mood-card img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+.mood-card:hover img { transform:scale(1.07); }
+.mood-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(0,0,0,.5),rgba(0,0,0,.2));
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; color:#fff;
+}
+.mood-emoji { font-size:2rem; margin-bottom:6px; }
+.mood-name  { font-family:var(--font-display); font-size:1.1rem; font-weight:700; }
+.mood-count { font-size:.72rem; opacity:.8; margin-top:3px; }
+
+/* Blog/story cards */
+.story-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.story-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); overflow:hidden;
+  cursor:pointer; transition:var(--transition);
+}
+.story-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+.story-cover { height:160px; overflow:hidden; }
+.story-cover img { width:100%; height:100%; object-fit:cover; transition:transform .4s; }
+.story-card:hover .story-cover img { transform:scale(1.06); }
+.story-body { padding:16px; }
+.story-tag  { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent); margin-bottom:8px; }
+.story-title { font-family:var(--font-display); font-size:1rem; font-weight:700; line-height:1.3; margin-bottom:6px; }
+.story-excerpt { font-size:.78rem; color:var(--muted); line-height:1.6; margin-bottom:12px; }
+.story-author { display:flex; align-items:center; gap:8px; }
+.story-av { width:26px; height:26px; border-radius:50%; overflow:hidden; }
+.story-av img { width:100%; height:100%; object-fit:cover; }
+.story-name { font-size:.75rem; font-weight:600; }
+.story-date { font-size:.68rem; color:var(--muted); }
+
+@media(max-width:900px) {
+  .explore-hero { height:340px; }
+  .cat-strip { padding:0 20px; }
+  .explore-body { padding:32px 20px 48px; }
+  .featured-grid { grid-template-columns:1fr 1fr; grid-template-rows:180px 180px; }
+  .fg-item.big { grid-column:span 2; grid-row:span 1; }
+  .mood-grid  { grid-template-columns:repeat(2,1fr); }
+  .story-grid { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:540px) {
+  .featured-grid { grid-template-columns:1fr; grid-template-rows:auto; }
+  .fg-item.big,.fg-item.tall { grid-column:span 1; grid-row:span 1; height:200px; }
+  .mood-grid  { grid-template-columns:1fr 1fr; }
+  .story-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('../index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a onclick="goTo('../index.html')">Home</a></li>
+    <li><a class="active">Explore</a></li>
+    <li><a onclick="goTo('search.html')">Search</a></li>
+    <li><a onclick="goTo('flights.html')">Flights</a></li>
+    <li><a onclick="goTo('hotels.html')">Hotels</a></li>
+  </ul>
+  <button class="nav-cta" onclick="goTo('search.html')">Plan a Trip →</button>
+</nav>
+
+<!-- HERO -->
+<div class="explore-hero">
+  <img data-unsplash="world travel adventure landscape mountains" data-w="1400" data-h="1000" alt="Explore"/>
+  <div class="eh-overlay">
+    <div class="eh-tag">🌍 Explore the World</div>
+    <h1 class="eh-h1">Discover Your Next<br>Great Adventure</h1>
+    <p class="eh-p">From hidden beaches to ancient temples — let AI inspire and plan your perfect journey.</p>
+    <div class="eh-btns">
+      <button class="btn-white-full" onclick="goTo('search.html')">🔍 Search Destinations</button>
+      <button class="btn-outline-white" onclick="document.querySelector('.cat-strip').scrollIntoView({behavior:'smooth'})">Browse Categories ↓</button>
+    </div>
+  </div>
+  <div class="scroll-down">↓ Scroll to explore</div>
+</div>
+
+<!-- CATEGORY STRIP -->
+<div class="cat-strip">
+  <div class="cat-strip-inner">
+    <div class="cs-tab on"  onclick="setTab(this)">🌟 Trending</div>
+    <div class="cs-tab" onclick="setTab(this)">🏖️ Beach</div>
+    <div class="cs-tab" onclick="setTab(this)">🏔️ Adventure</div>
+    <div class="cs-tab" onclick="setTab(this)">🏛️ Culture</div>
+    <div class="cs-tab" onclick="setTab(this)">🍽️ Culinary</div>
+    <div class="cs-tab" onclick="setTab(this)">💑 Romantic</div>
+    <div class="cs-tab" onclick="setTab(this)">👨‍👩‍👧 Family</div>
+    <div class="cs-tab" onclick="setTab(this)">💰 Budget</div>
+    <div class="cs-tab" onclick="setTab(this)">💎 Luxury</div>
+  </div>
+</div>
+
+<div class="explore-body">
+
+  <!-- FEATURED MASONRY -->
+  <div class="sec-head reveal">
+    <div class="sec-title">✨ Featured Destinations</div>
+    <span class="section-link" onclick="goTo('search.html')">View all →</span>
+  </div>
+  <div class="featured-grid reveal">
+    <div class="fg-item big" onclick="goTo('itinerary.html')">
+      <img data-unsplash="bali indonesia rice terrace sunrise" data-w="800" data-h="480" alt="Bali"/>
+      <div class="fg-overlay"></div>
+      <div class="fg-badge" style="background:rgba(249,199,79,.9);color:#333">🔥 #1 Trending</div>
+      <div class="fg-content">
+        <div class="fg-name">Bali, Indonesia</div>
+        <div class="fg-sub">🏖️ Beach · Temples · Culture · From ₹42,000</div>
+      </div>
+    </div>
+    <div class="fg-item" onclick="goTo('itinerary.html')">
+      <img data-unsplash="paris france rooftop view" data-w="400" data-h="240" alt="Paris"/>
+      <div class="fg-overlay"></div>
+      <div class="fg-badge" style="background:rgba(255,107,107,.9);color:#fff">💑 Romantic</div>
+      <div class="fg-content">
+        <div class="fg-name">Paris, France</div>
+        <div class="fg-sub">From ₹85,000</div>
+      </div>
+    </div>
+    <div class="fg-item" onclick="goTo('itinerary.html')">
+      <img data-unsplash="kyoto japan bamboo forest" data-w="400" data-h="240" alt="Kyoto"/>
+      <div class="fg-overlay"></div>
+      <div class="fg-badge" style="background:rgba(255,182,193,.9);color:#333">🌸 Seasonal</div>
+      <div class="fg-content">
+        <div class="fg-name">Kyoto, Japan</div>
+        <div class="fg-sub">From ₹1,10,000</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRENDING THIS WEEK -->
+  <div class="sec-head reveal">
+    <div class="sec-title">📈 Trending This Week</div>
+    <span class="section-link" onclick="goTo('search.html')">See all →</span>
+  </div>
+  <div class="h-scroll reveal" style="margin-bottom:48px">
+    <div class="hs-card" onclick="goTo('search.html')">
+      <div class="hs-cover"><img data-unsplash="maldives beach bungalow" data-w="440" data-h="280" alt="Maldives"/></div>
+      <div class="hs-body"><div class="hs-name">Maldives</div><div class="hs-loc">📍 South Asia</div><div class="hs-price">From ₹1,40,000</div></div>
+    </div>
+    <div class="hs-card" onclick="goTo('search.html')">
+      <div class="hs-cover"><img data-unsplash="santorini greece white buildings" data-w="440" data-h="280" alt="Santorini"/></div>
+      <div class="hs-body"><div class="hs-name">Santorini</div><div class="hs-loc">📍 Greece</div><div class="hs-price">From ₹1,20,000</div></div>
+    </div>
+    <div class="hs-card" onclick="goTo('search.html')">
+      <div class="hs-cover"><img data-unsplash="singapore gardens by the bay" data-w="440" data-h="280" alt="Singapore"/></div>
+      <div class="hs-body"><div class="hs-name">Singapore</div><div class="hs-loc">📍 Southeast Asia</div><div class="hs-price">From ₹65,000</div></div>
+    </div>
+    <div class="hs-card" onclick="goTo('search.html')">
+      <div class="hs-cover"><img data-unsplash="dubai burj khalifa tower" data-w="440" data-h="280" alt="Dubai"/></div>
+      <div class="hs-body"><div class="hs-name">Dubai</div><div class="hs-loc">📍 UAE</div><div class="hs-price">From ₹95,000</div></div>
+    </div>
+    <div class="hs-card" onclick="goTo('search.html')">
+      <div class="hs-cover"><img data-unsplash="istanbul turkey blue mosque" data-w="440" data-h="280" alt="Istanbul"/></div>
+      <div class="hs-body"><div class="hs-name">Istanbul</div><div class="hs-loc">📍 Turkey</div><div class="hs-price">From ₹58,000</div></div>
+    </div>
+    <div class="hs-card" onclick="goTo('search.html')">
+      <div class="hs-cover"><img data-unsplash="new york manhattan aerial" data-w="440" data-h="280" alt="New York"/></div>
+      <div class="hs-body"><div class="hs-name">New York</div><div class="hs-loc">📍 USA</div><div class="hs-price">From ₹1,80,000</div></div>
+    </div>
+    <div class="hs-card" onclick="goTo('search.html')">
+      <div class="hs-cover"><img data-unsplash="amsterdam canal netherlands" data-w="440" data-h="280" alt="Amsterdam"/></div>
+      <div class="hs-body"><div class="hs-name">Amsterdam</div><div class="hs-loc">📍 Netherlands</div><div class="hs-price">From ₹90,000</div></div>
+    </div>
+  </div>
+
+  <!-- EXPLORE BY MOOD -->
+  <div class="sec-head reveal">
+    <div class="sec-title">🎭 Explore by Mood</div>
+  </div>
+  <div class="mood-grid reveal" style="margin-bottom:48px">
+    <div class="mood-card" onclick="goTo('search.html')">
+      <img data-unsplash="beach relaxation ocean calm" data-w="500" data-h="360" alt="Beach"/>
+      <div class="mood-overlay"><div class="mood-emoji">🏖️</div><div class="mood-name">Beach & Relax</div><div class="mood-count">24 destinations</div></div>
+    </div>
+    <div class="mood-card" onclick="goTo('search.html')">
+      <img data-unsplash="mountain hiking adventure trekking" data-w="500" data-h="360" alt="Adventure"/>
+      <div class="mood-overlay"><div class="mood-emoji">🏔️</div><div class="mood-name">Adventure</div><div class="mood-count">18 destinations</div></div>
+    </div>
+    <div class="mood-card" onclick="goTo('search.html')">
+      <img data-unsplash="romantic couple travel sunset" data-w="500" data-h="360" alt="Romance"/>
+      <div class="mood-overlay"><div class="mood-emoji">💑</div><div class="mood-name">Romantic</div><div class="mood-count">15 destinations</div></div>
+    </div>
+    <div class="mood-card" onclick="goTo('search.html')">
+      <img data-unsplash="ancient temple culture history" data-w="500" data-h="360" alt="Culture"/>
+      <div class="mood-overlay"><div class="mood-emoji">🏛️</div><div class="mood-name">Culture & History</div><div class="mood-count">32 destinations</div></div>
+    </div>
+    <div class="mood-card" onclick="goTo('search.html')">
+      <img data-unsplash="street food market asia" data-w="500" data-h="360" alt="Food"/>
+      <div class="mood-overlay"><div class="mood-emoji">🍽️</div><div class="mood-name">Food & Culinary</div><div class="mood-count">20 destinations</div></div>
+    </div>
+    <div class="mood-card" onclick="goTo('search.html')">
+      <img data-unsplash="family travel vacation fun" data-w="500" data-h="360" alt="Family"/>
+      <div class="mood-overlay"><div class="mood-emoji">👨‍👩‍👧</div><div class="mood-name">Family Fun</div><div class="mood-count">22 destinations</div></div>
+    </div>
+  </div>
+
+  <!-- TRAVEL STORIES -->
+  <div class="sec-head reveal">
+    <div class="sec-title">📖 Travel Stories</div>
+    <span class="section-link">Read all →</span>
+  </div>
+  <div class="story-grid reveal">
+    <div class="story-card">
+      <div class="story-cover"><img data-unsplash="bali sunrise temple morning" data-w="500" data-h="320" alt="Bali"/></div>
+      <div class="story-body">
+        <div class="story-tag">✈️ Travel Guide</div>
+        <div class="story-title">10 Hidden Gems in Bali You've Never Heard Of</div>
+        <div class="story-excerpt">Beyond the tourist trails lies the real Bali — secret waterfalls, local warungs, and temples with zero crowds...</div>
+        <div class="story-author">
+          <div class="story-av"><img data-unsplash="woman travel blogger" data-w="52" data-h="52" alt="Author"/></div>
+          <div><div class="story-name">Priya Sharma</div><div class="story-date">June 15, 2026</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="story-card">
+      <div class="story-cover"><img data-unsplash="japan street food night market" data-w="500" data-h="320" alt="Japan"/></div>
+      <div class="story-body">
+        <div class="story-tag">🍜 Food Guide</div>
+        <div class="story-title">The Ultimate Food Lover's Guide to Tokyo</div>
+        <div class="story-excerpt">From Michelin-star ramen to 3AM street food — Tokyo is the world's greatest food city. Here's everything you must eat...</div>
+        <div class="story-author">
+          <div class="story-av"><img data-unsplash="man food blogger" data-w="52" data-h="52" alt="Author"/></div>
+          <div><div class="story-name">Rahul Verma</div><div class="story-date">May 28, 2026</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="story-card">
+      <div class="story-cover"><img data-unsplash="india budget travel backpacker" data-w="500" data-h="320" alt="Budget Travel"/></div>
+      <div class="story-body">
+        <div class="story-tag">💰 Budget Tips</div>
+        <div class="story-title">How I Travelled Southeast Asia for ₹50,000</div>
+        <div class="story-excerpt">A 3-country trip through Thailand, Vietnam and Cambodia on a shoestring budget. AI itinerary + smart booking = dream trip for less...</div>
+        <div class="story-author">
+          <div class="story-av"><img data-unsplash="young backpacker traveller" data-w="52" data-h="52" alt="Author"/></div>
+          <div><div class="story-name">Aisha Khan</div><div class="story-date">April 10, 2026</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">TripGenius</div>
+    <div class="footer-links">
+      <a onclick="goTo('../index.html')">Home</a>
+      <a onclick="goTo('search.html')">Search</a>
+      <a onclick="goTo('flights.html')">Flights</a>
+      <a onclick="goTo('hotels.html')">Hotels</a>
+    </div>
+    <div class="footer-copy">© 2026 TripGenius</div>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script>
+function setTab(el) {
+  document.querySelectorAll('.cs-tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  showToast(`🌍 Showing ${el.textContent.trim()} destinations...`);
+}
+</script>
+</body>
+</html>

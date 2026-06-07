@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TripGenius — AI Travel Planner</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+/* ── HERO ── */
+.hero {
+  max-width: 1100px; margin: 0 auto; padding: 80px 48px 60px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent-lt); color: var(--accent);
+  font-size: .75rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 20px; margin-bottom: 28px;
+}
+.hero-tag .pulse { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+.hero-h1 {
+  font-family: var(--font-display); font-size: clamp(2.8rem,5vw,4.5rem);
+  font-weight: 700; line-height: 1.08; margin-bottom: 20px; letter-spacing: -.5px;
+}
+.hero-h1 em { color: var(--accent); font-style: normal; }
+.hero-p { font-size: 1.05rem; color: var(--muted); line-height: 1.7; margin-bottom: 36px; max-width: 420px; }
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-stats {
+  display: flex; gap: 32px; margin-top: 48px;
+  padding-top: 36px; border-top: 1px solid var(--border);
+}
+.stat-val { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1; }
+.stat-lbl { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+
+/* ── FLOATING CARDS ── */
+.hero-right { position: relative; height: 460px; }
+.float-card {
+  position: absolute; background: var(--white);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); padding: 20px;
+}
+.fc-main { width: 270px; top: 0; left: 0; animation: float 5s ease-in-out infinite; }
+.fc-ai   { width: 230px; top: 200px; right: 0; animation: float 7s ease-in-out infinite .5s; }
+.fc-mini { width: 190px; bottom: 0; left: 30px; animation: float 6s ease-in-out infinite 1s; }
+
+.fc-cover { height: 130px; border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+.fc-cover img { width: 100%; height: 100%; object-fit: cover; }
+.fc-name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+.fc-sub  { font-size: .78rem; color: var(--muted); }
+.fc-row  { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.fc-price { font-weight: 700; color: var(--accent); }
+.fc-stars { color: var(--gold); font-size: .78rem; }
+
+.ai-row { display: flex; gap: 10px; }
+.ai-orb {
+  width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  display: grid; place-items: center; font-size: 1.1rem;
+}
+.ai-text strong { font-size: .82rem; display: block; margin-bottom: 3px; }
+.ai-text p { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
+.mini-dest { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.mini-info { font-size: .78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+/* ── FEATURES ── */
+.features {
+  background: var(--white); border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border); padding: 56px 48px;
+}
+.features-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(4,1fr); gap: 36px; }
+.feat-icon { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; margin-bottom: 14px; }
+.feat-item h4 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+.feat-item p  { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+
+/* ── DESTINATIONS ── */
+.dest-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.dest-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; transition: var(--transition);
+}
+.dest-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+.dest-cover { height: 190px; position: relative; overflow: hidden; }
+.dest-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.dest-card:hover .dest-cover img { transform: scale(1.06); }
+.dest-cover-badge {
+  position: absolute; top: 14px; left: 14px;
+  background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+  font-size: .7rem; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+}
+.dest-body { padding: 18px; }
+.dest-name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; margin-bottom: 3px; }
+.dest-country { font-size: .8rem; color: var(--muted); margin-bottom: 14px; }
+.dest-footer { display: flex; justify-content: space-between; align-items: center; }
+.dest-price { font-weight: 700; font-size: .95rem; }
+.dest-price span { font-size: .75rem; color: var(--muted); font-weight: 400; }
+.dest-days { font-size: .78rem; color: var(--muted); background: var(--bg2); padding: 4px 10px; border-radius: 6px; }
+
+/* ── TESTIMONIALS ── */
+.testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+.testi-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 24px;
+}
+.testi-stars { color: var(--gold); font-size: .9rem; margin-bottom: 12px; }
+.testi-text { font-size: .88rem; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
+.testi-user { display: flex; align-items: center; gap: 10px; }
+.testi-avatar { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; }
+.testi-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.testi-name { font-weight: 600; font-size: .85rem; }
+.testi-loc  { font-size: .75rem; color: var(--muted); }
+
+/* ── CTA BANNER ── */
+.cta-banner {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  margin: 0 48px 60px; border-radius: var(--radius-lg);
+  padding: 56px 60px; display: flex; align-items: center; justify-content: space-between;
+  max-width: 1004px; margin: 0 auto 60px; position: relative; overflow: hidden;
+}
+.cta-banner::before {
+  content: ''; position: absolute; right: -40px; top: -40px;
+  width: 260px; height: 260px; border-radius: 50%;
+  background: rgba(255,255,255,.06);
+}
+.cta-h2 { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.cta-p  { color: rgba(255,255,255,.8); font-size: .92rem; }
+.btn-white {
+  background: #fff; color: var(--accent); font-size: .95rem; font-weight: 700;
+  padding: 14px 32px; border-radius: 11px; border: none; cursor: pointer;
+  transition: var(--transition); white-space: nowrap; flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15);
+}
+.btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+.page-tile { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:20px; cursor:pointer; transition:all .22s; text-align:center; }
+.page-tile:hover { border-color:var(--accent); transform:translateY(-3px); box-shadow:var(--shadow); }
+.pt-icon { font-size:1.8rem; margin-bottom:8px; }
+.pt-name { font-weight:700; font-size:.9rem; }
+.pt-sub  { font-size:.72rem; color:var(--muted); margin-top:3px; }
+
+@media (max-width:900px) {
+  .hero { grid-template-columns: 1fr; padding: 48px 20px; }
+  .hero-right { display: none; }
+  .features-inner { grid-template-columns: repeat(2,1fr); }
+  .dest-grid, .testi-grid { grid-template-columns: 1fr 1fr; }
+  .cta-banner { flex-direction: column; gap: 24px; text-align: center; padding: 36px 24px; }
+  .features { padding: 40px 20px; }
+}
+@media (max-width:540px) {
+  .dest-grid { grid-template-columns: 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a data-page="index.html"    onclick="goTo('index.html')">Home</a></li>
+    <li><a onclick="goTo('pages/explore.html')">🌍 Explore</a></li>
+    <li><a onclick="goTo('pages/search.html')">🔍 Search</a></li>
+    <li><a onclick="goTo('pages/flights.html')">✈️ Flights</a></li>
+    <li><a onclick="goTo('pages/hotels.html')">🏨 Hotels</a></li>
+    <li><a onclick="goTo('pages/itinerary.html')">📅 Itinerary</a></li>
+    <li><a onclick="goTo('pages/chat.html')">💬 AI Chat</a></li>
+    <li><a onclick="goTo('pages/dashboard.html')">📊 Dashboard</a></li>
+    <li><a onclick="goTo('pages/profile.html')">👤 Profile</a></li>
+  </ul>
+  <button class="nav-cta" onclick="goTo('pages/search.html')">Plan a Trip →</button>
+</nav>
+
+<!-- HERO -->
+<section style="background:var(--white);border-bottom:1px solid var(--border)">
+  <div class="hero">
+    <div class="hero-left anim-fade-up">
+      <div class="hero-tag"><span class="pulse"></span> AI-Powered Travel Planning</div>
+      <h1 class="hero-h1">Your perfect trip,<br>planned by <em>AI.</em></h1>
+      <p class="hero-p">Tell us your destination and budget. Our AI creates a complete itinerary, finds the best hotels & flights, and builds your packing list — in seconds.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="goTo('pages/search.html')">Start Planning Free ✈️</button>
+        <button class="btn-ghost"   onclick="goTo('pages/itinerary.html')">See Sample Trip</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-val">50K+</div><div class="stat-lbl">Trips Planned</div></div>
+        <div><div class="stat-val">120+</div><div class="stat-lbl">Destinations</div></div>
+        <div><div class="stat-val">4.9★</div><div class="stat-lbl">User Rating</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="float-card fc-main">
+        <div class="fc-cover">
+          <img data-unsplash="bali rice terrace" data-w="540" data-h="260" alt="Bali"/>
+        </div>
+        <div class="fc-name">Bali, Indonesia</div>
+        <div class="fc-sub">5-day AI itinerary ready</div>
+        <div class="fc-row"><span class="fc-price">₹42,000</span><span class="fc-stars">★★★★★</span></div>
+      </div>
+      <div class="float-card fc-ai">
+        <div class="ai-row">
+          <div class="ai-orb">🤖</div>
+          <div class="ai-text">
+            <strong>AI Suggestion</strong>
+            <p>Visit Tanah Lot before 8 AM for golden hour photos & zero crowds!</p>
+          </div>
+        </div>
+      </div>
+      <div class="float-card fc-mini">
+        <div class="mini-dest">🗼 Paris, France</div>
+        <div class="mini-info">✈️ 7 nights &nbsp;·&nbsp; ₹85,000</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="features">
+  <div class="features-inner">
+    <div class="feat-item reveal">
+      <div class="feat-icon" style="background:var(--accent-lt)">🤖</div>
+      <h4>AI Itinerary</h4>
+      <p>Complete day-by-day plan tailored to your interests, budget and travel style.</p>
+    </div>
+    <div class="feat-item reveal delay-1">
+      <div class="feat-icon" style="background:var(--gold-lt)">🏨</div>
+      <h4>Smart Hotel Picks</h4>
+      <p>AI finds the best hotels matching your budget — from hostels to luxury resorts.</p>
+    </div>
+    <div class="feat-item reveal delay-2">
+      <div class="feat-icon" style="background:var(--sky-lt)">✈️</div>
+      <h4>Flight Search</h4>
+      <p>Compare flights across airlines and find the cheapest fares for your dates.</p>
+    </div>
+    <div class="feat-item reveal delay-3">
+      <div class="feat-icon" style="background:var(--red-lt)">🎒</div>
+      <h4>Smart Packing</h4>
+      <p>AI generates a custom packing checklist based on your destination & weather.</p>
+    </div>
+  </div>
+</div>
+
+<!-- POPULAR DESTINATIONS -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-title">Popular Destinations</div>
+    <div class="section-link" onclick="goTo('pages/search.html')">View all →</div>
+  </div>
+  <div class="dest-grid">
+    <div class="dest-card reveal" onclick="goTo('pages/search.html')">
+      <div class="dest-cover">
+        <img data-unsplash="bali temple indonesia" data-w="600" data-h="380" alt="Bali"/>
+        <div class="dest-cover-badge">🔥 Trending</div>
+      </div>
+      <div class="dest-body">
+        <div class="dest-name">Bali, Indonesia</div>
+        <div class="dest-country">Southeast Asia</div>
+        <div class="dest-footer">
+          <div class="dest-price">₹42,000 <span>/ person</span></div>
+          <div class="dest-days">5 days</div>
+        </div>
+      </div>
+    </div>
+    <div class="dest-card reveal delay-1" onclick="goTo('pages/search.html')">
+      <div class="dest-cover">
+        <img data-unsplash="paris eiffel tower france" data-w="600" data-h="380" alt="Paris"/>
+        <div class="dest-cover-badge">⭐ Top Rated</div>
+      </div>
+      <div class="dest-body">
+        <div class="dest-name">Paris, France</div>
+        <div class="dest-country">Western Europe</div>
+        <div class="dest-footer">
+          <div class="dest-price">₹85,000 <span>/ person</span></div>
+          <div class="dest-days">7 days</div>
+        </div>
+      </div>
+    </div>
+    <div class="dest-card reveal delay-2" onclick="goTo('pages/search.html')">
+      <div class="dest-cover">
+        <img data-unsplash="kyoto japan temple" data-w="600" data-h="380" alt="Kyoto"/>
+        <div class="dest-cover-badge">🌸 Seasonal</div>
+      </div>
+      <div class="dest-body">
+        <div class="dest-name">Kyoto, Japan</div>
+        <div class="dest-country">East Asia</div>
+        <div class="dest-footer">
+          <div class="dest-price">₹1,10,000 <span>/ person</span></div>
+          <div class="dest-days">10 days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" style="padding-top:0">
+  <div class="section-head"><div class="section-title">What Travellers Say</div></div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"TripGenius planned my entire Bali trip in 30 seconds. The AI itinerary was spot-on — I didn't have to research anything!"</p>
+      <div class="testi-user">
+        <div class="testi-avatar"><img data-unsplash="woman portrait smiling" data-w="76" data-h="76" alt="User"/></div>
+        <div><div class="testi-name">Priya Sharma</div><div class="testi-loc">Mumbai, India</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal delay-1">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"The hotel recommendations were perfect for our budget. Saved hours of research. Will never plan a trip without TripGenius again."</p>
+      <div class="testi-user">
+        <div class="testi-avatar"><img data-unsplash="man portrait professional" data-w="76" data-h="76" alt="User"/></div>
+        <div><div class="testi-name">Rahul Verma</div><div class="testi-loc">Delhi, India</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal delay-2">
+      <div class="testi-stars">★★★★☆</div>
+      <p class="testi-text">"The packing list AI generated for our Kyoto winter trip was incredibly detailed. Didn't forget a single thing!"</p>
+      <div class="testi-user">
+        <div class="testi-avatar"><img data-unsplash="young woman smiling" data-w="76" data-h="76" alt="User"/></div>
+        <div><div class="testi-name">Aisha Khan</div><div class="testi-loc">Hyderabad, India</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALL PAGES GRID -->
+<section class="section" style="padding-top:0">
+  <div class="section-head"><div class="section-title">🗺️ All Pages</div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+    <div onclick="goTo('pages/explore.html')"    class="page-tile"><div class="pt-icon">🌍</div><div class="pt-name">Explore</div><div class="pt-sub">Discover destinations</div></div>
+    <div onclick="goTo('pages/search.html')"     class="page-tile"><div class="pt-icon">🔍</div><div class="pt-name">Search</div><div class="pt-sub">Find your destination</div></div>
+    <div onclick="goTo('pages/flights.html')"    class="page-tile"><div class="pt-icon">✈️</div><div class="pt-name">Flights</div><div class="pt-sub">Search & compare</div></div>
+    <div onclick="goTo('pages/hotels.html')"     class="page-tile"><div class="pt-icon">🏨</div><div class="pt-name">Hotels</div><div class="pt-sub">Find best stays</div></div>
+    <div onclick="goTo('pages/itinerary.html')"  class="page-tile"><div class="pt-icon">📅</div><div class="pt-name">Itinerary</div><div class="pt-sub">AI trip planner</div></div>
+    <div onclick="goTo('pages/dayplan.html')"    class="page-tile"><div class="pt-icon">🗓️</div><div class="pt-name">Day Plan</div><div class="pt-sub">Day-by-day schedule</div></div>
+    <div onclick="goTo('pages/packing.html')"    class="page-tile"><div class="pt-icon">🎒</div><div class="pt-name">Packing</div><div class="pt-sub">AI packing list</div></div>
+    <div onclick="goTo('pages/activities.html')" class="page-tile"><div class="pt-icon">🎟️</div><div class="pt-name">Activities</div><div class="pt-sub">Book experiences</div></div>
+    <div onclick="goTo('pages/chat.html')"       class="page-tile" style="background:linear-gradient(135deg,var(--accent-bg),#e0f5ea);border-color:var(--accent-lt)"><div class="pt-icon">💬</div><div class="pt-name" style="color:var(--accent)">AI Chat</div><div class="pt-sub">Ask AI anything</div></div>
+    <div onclick="goTo('pages/dashboard.html')"  class="page-tile"><div class="pt-icon">📊</div><div class="pt-name">Dashboard</div><div class="pt-sub">Your trip overview</div></div>
+    <div onclick="goTo('pages/reviews.html')"    class="page-tile"><div class="pt-icon">⭐</div><div class="pt-name">Reviews</div><div class="pt-sub">Traveller ratings</div></div>
+    <div onclick="goTo('pages/profile.html')"    class="page-tile"><div class="pt-icon">👤</div><div class="pt-name">Profile</div><div class="pt-sub">Your account</div></div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div style="padding:0 48px 60px;max-width:1196px;margin:0 auto">
+  <div class="cta-banner reveal">
+    <div>
+      <div class="cta-h2">Ready to plan your dream trip?</div>
+      <p class="cta-p">Join 50,000+ travellers who plan smarter with AI.</p>
+    </div>
+    <button class="btn-white" onclick="goTo('pages/search.html')">Start For Free →</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">TripGenius</div>
+    <div class="footer-links">
+      <a onclick="goTo('pages/search.html')">Explore</a>
+      <a onclick="goTo('pages/flights.html')">Flights</a>
+      <a onclick="goTo('pages/hotels.html')">Hotels</a>
+      <a onclick="goTo('pages/itinerary.html')">Itinerary</a>
+    </div>
+    <div class="footer-copy">© 2026 TripGenius · AI Travel Planning</div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

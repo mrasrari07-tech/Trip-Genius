@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hotels — TripGenius</title>
+<link rel="stylesheet" href="../style.css"/>
+<style>
+/* ── HERO ── */
+.hotels-hero {
+  position: relative; height: 340px; overflow: hidden;
+}
+.hotels-hero img {
+  width:100%; height:100%; object-fit:cover;
+  filter:brightness(.55);
+}
+.hh-overlay {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center;
+  padding:20px;
+}
+.hh-tag { display:inline-block; background:rgba(255,255,255,.15); color:rgba(255,255,255,.9); font-size:.75rem; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; padding:5px 16px; border-radius:20px; margin-bottom:14px; backdrop-filter:blur(6px); }
+.hh-h1  { font-family:var(--font-display); font-size:3rem; font-weight:700; color:#fff; margin-bottom:8px; }
+.hh-p   { color:rgba(255,255,255,.8); font-size:1rem; }
+
+/* Search bar */
+.hotel-search-wrap { max-width:900px; margin:-36px auto 0; padding:0 48px; position:relative; z-index:10; }
+.hotel-search {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:22px 26px; box-shadow:var(--shadow-lg);
+}
+.hs-grid { display:grid; grid-template-columns:1fr 1fr 130px 130px auto; gap:12px; align-items:end; }
+.hs-btn {
+  background:var(--accent); color:#fff; border:none;
+  height:44px; padding:0 24px; border-radius:9px;
+  font-size:.9rem; font-weight:600; cursor:pointer; transition:var(--transition);
+}
+.hs-btn:hover { background:var(--accent2); }
+
+/* Body */
+.hotels-body { max-width:1100px; margin:56px auto 60px; padding:0 48px; display:grid; grid-template-columns:260px 1fr; gap:28px; }
+
+/* Filter sidebar */
+.filter-side {}
+.fs-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px; margin-bottom:14px; }
+.fs-title { font-family:var(--font-display); font-weight:700; font-size:.95rem; margin-bottom:14px; }
+
+/* Budget tabs */
+.bgt-row { display:flex; flex-direction:column; gap:8px; }
+.bgt-btn {
+  display:flex; align-items:center; gap:12px; padding:12px 14px;
+  border:1.5px solid var(--border); border-radius:10px;
+  cursor:pointer; transition:var(--transition); background:var(--white);
+}
+.bgt-btn:hover { border-color:var(--accent); }
+.bgt-btn.on { border-color:var(--accent); background:var(--accent-bg); }
+.bgt-icon { font-size:1.3rem; }
+.bgt-info {}
+.bgt-name  { font-size:.85rem; font-weight:600; }
+.bgt-range { font-size:.72rem; color:var(--muted); }
+
+/* Star filter */
+.star-filter { display:flex; flex-direction:column; gap:6px; }
+.sf-option { display:flex; align-items:center; gap:8px; font-size:.83rem; cursor:pointer; padding:4px 0; }
+.sf-option input { accent-color:var(--accent); width:16px; height:16px; }
+.sf-stars { color:var(--gold); }
+
+/* Amenity chips */
+.amenity-grid { display:flex; flex-wrap:wrap; gap:6px; }
+.amenity-chip {
+  font-size:.72rem; padding:5px 10px; border-radius:6px;
+  border:1.5px solid var(--border); cursor:pointer; transition:var(--transition);
+  background:var(--white);
+}
+.amenity-chip:hover,.amenity-chip.on { border-color:var(--accent); background:var(--accent-bg); color:var(--accent); }
+
+/* Map preview */
+.map-preview {
+  background:linear-gradient(135deg,#d4e8f0,#a8d4e0);
+  border-radius:var(--radius); height:140px;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:6px; color:var(--muted); font-size:.82rem;
+  cursor:pointer; transition:var(--transition);
+}
+.map-preview:hover { background:linear-gradient(135deg,#c4dcea,#98c4d0); }
+.map-preview .mp-icon { font-size:2rem; }
+
+/* Results */
+.hotels-results {}
+.results-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+.res-count { font-size:.85rem; color:var(--muted); }
+
+/* Hotel card - horizontal */
+.hotel-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); overflow:hidden;
+  display:grid; grid-template-columns:280px 1fr;
+  margin-bottom:16px; transition:var(--transition); cursor:pointer;
+}
+.hotel-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-3px); }
+.hotel-card.ai-pick { border-color:var(--accent); }
+.hotel-card.ai-pick::before {
+  content:'🤖 AI Best Pick for Your Budget';
+  display:block; background:var(--accent); color:#fff;
+  font-size:.7rem; font-weight:700; padding:5px 16px;
+  letter-spacing:.5px; grid-column:span 2;
+}
+
+.hc-photo { position:relative; overflow:hidden; }
+.hc-photo img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+.hotel-card:hover .hc-photo img { transform:scale(1.06); }
+.hc-photo-badge {
+  position:absolute; top:12px; left:12px;
+  font-size:.68rem; font-weight:700; padding:4px 10px; border-radius:20px;
+}
+.hc-wishlist {
+  position:absolute; top:12px; right:12px;
+  width:30px; height:30px; background:rgba(255,255,255,.9);
+  border-radius:50%; display:grid; place-items:center;
+  font-size:.85rem; border:none; cursor:pointer; transition:var(--transition);
+}
+.hc-wishlist:hover { transform:scale(1.2); }
+
+.hc-body { padding:20px; display:flex; flex-direction:column; }
+.hc-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:8px; }
+.hc-name  { font-family:var(--font-display); font-size:1.2rem; font-weight:700; margin-bottom:4px; }
+.hc-stars { color:var(--gold); font-size:.85rem; }
+.hc-rating { background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:4px 10px; border-radius:8px; }
+.hc-loc   { font-size:.78rem; color:var(--muted); margin-bottom:10px; display:flex; align-items:center; gap:4px; }
+.hc-desc  { font-size:.82rem; color:var(--muted); line-height:1.6; margin-bottom:12px; flex:1; }
+.hc-amenities { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+.hc-am { font-size:.7rem; background:var(--bg2); padding:3px 9px; border-radius:5px; color:var(--muted); display:flex; align-items:center; gap:3px; }
+.hc-footer { display:flex; justify-content:space-between; align-items:flex-end; margin-top:auto; }
+.hc-price .from   { font-size:.72rem; color:var(--muted); }
+.hc-price .amount { font-family:var(--font-display); font-size:1.6rem; font-weight:700; line-height:1; }
+.hc-price .night  { font-size:.72rem; color:var(--muted); }
+.hc-price .total  { font-size:.75rem; color:var(--muted); margin-top:2px; }
+.hc-book-btn {
+  background:var(--accent); color:#fff; border:none;
+  padding:11px 24px; border-radius:9px; font-size:.85rem;
+  font-weight:600; cursor:pointer; transition:var(--transition);
+}
+.hc-book-btn:hover { background:var(--accent2); transform:translateY(-1px); }
+
+@media(max-width:900px) {
+  .hotels-hero { height:220px; }
+  .hh-h1 { font-size:2rem; }
+  .hotel-search-wrap { padding:0 20px; }
+  .hotels-body { grid-template-columns:1fr; padding:0 20px; margin-top:48px; }
+  .filter-side { display:none; }
+  .hotel-card { grid-template-columns:1fr; }
+  .hc-photo { height:200px; }
+  .hs-grid { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goTo('../index.html')"><span class="dot"></span> TripGenius</div>
+  <ul class="nav-links">
+    <li><a onclick="goTo('../index.html')">Home</a></li>
+    <li><a onclick="goTo('search.html')">Search</a></li>
+    <li><a onclick="goTo('flights.html')">Flights</a></li>
+    <li><a class="active">Hotels</a></li>
+    <li><a onclick="goTo('itinerary.html')">Itinerary</a></li>
+  </ul>
+  <button class="nav-cta" onclick="goTo('itinerary.html')">View Itinerary →</button>
+</nav>
+
+<!-- HERO -->
+<div class="hotels-hero anim-fade-in">
+  <img data-unsplash="luxury hotel pool resort tropical" data-w="1400" data-h="680" alt="Hotels"/>
+  <div class="hh-overlay">
+    <div class="hh-tag">🏨 Hotel Search</div>
+    <h1 class="hh-h1">Find Your Perfect Stay</h1>
+    <p class="hh-p">AI picks the best hotels matching your budget and travel style</p>
+  </div>
+</div>
+
+<!-- SEARCH BAR -->
+<div class="hotel-search-wrap">
+  <div class="hotel-search">
+    <div class="hs-grid">
+      <div>
+        <label class="field-label">Destination</label>
+        <input class="field-input" type="text" value="Bali, Indonesia" placeholder="City or hotel name..."/>
+      </div>
+      <div>
+        <label class="field-label">Area / Zone</label>
+        <select class="field-input">
+          <option>All Areas</option>
+          <option selected>Seminyak</option>
+          <option>Ubud</option>
+          <option>Kuta</option>
+          <option>Canggu</option>
+          <option>Uluwatu</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Check-in</label>
+        <input class="field-input" type="date" value="2026-08-15"/>
+      </div>
+      <div>
+        <label class="field-label">Check-out</label>
+        <input class="field-input" type="date" value="2026-08-20"/>
+      </div>
+      <button class="hs-btn" onclick="showToast('🤖 AI finding best hotels...')">Search</button>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="hotels-body">
+
+  <!-- FILTER SIDEBAR -->
+  <div class="filter-side">
+    <div class="fs-card reveal">
+      <div class="fs-title">💰 Budget</div>
+      <div class="bgt-row budget-tabs">
+        <div class="bgt-btn on" onclick="selectBgt(this)">
+          <div class="bgt-icon">🏕️</div>
+          <div class="bgt-info"><div class="bgt-name">Budget</div><div class="bgt-range">₹500–2,000/night</div></div>
+        </div>
+        <div class="bgt-btn" onclick="selectBgt(this)">
+          <div class="bgt-icon">🏨</div>
+          <div class="bgt-info"><div class="bgt-name">Mid-range</div><div class="bgt-range">₹2,000–5,000/night</div></div>
+        </div>
+        <div class="bgt-btn" onclick="selectBgt(this)">
+          <div class="bgt-icon">🏰</div>
+          <div class="bgt-info"><div class="bgt-name">Luxury</div><div class="bgt-range">₹5,000+/night</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fs-card reveal">
+      <div class="fs-title">⭐ Star Rating</div>
+      <div class="star-filter">
+        <label class="sf-option"><input type="checkbox" checked/><span class="sf-stars">★★★★★</span><span style="font-size:.75rem;color:var(--muted)"> 5 star</span></label>
+        <label class="sf-option"><input type="checkbox" checked/><span class="sf-stars">★★★★☆</span><span style="font-size:.75rem;color:var(--muted)"> 4 star</span></label>
+        <label class="sf-option"><input type="checkbox"/><span class="sf-stars">★★★☆☆</span><span style="font-size:.75rem;color:var(--muted)"> 3 star</span></label>
+        <label class="sf-option"><input type="checkbox"/><span class="sf-stars">★★☆☆☆</span><span style="font-size:.75rem;color:var(--muted)"> 2 star</span></label>
+      </div>
+    </div>
+
+    <div class="fs-card reveal">
+      <div class="fs-title">🛎️ Amenities</div>
+      <div class="amenity-grid">
+        <div class="amenity-chip on" onclick="this.classList.toggle('on')">🏊 Pool</div>
+        <div class="amenity-chip"   onclick="this.classList.toggle('on')">🍳 Breakfast</div>
+        <div class="amenity-chip on" onclick="this.classList.toggle('on')">📶 WiFi</div>
+        <div class="amenity-chip"   onclick="this.classList.toggle('on')">🅿️ Parking</div>
+        <div class="amenity-chip"   onclick="this.classList.toggle('on')">💆 Spa</div>
+        <div class="amenity-chip"   onclick="this.classList.toggle('on')">🏋️ Gym</div>
+        <div class="amenity-chip"   onclick="this.classList.toggle('on')">🌊 Beach</div>
+        <div class="amenity-chip"   onclick="this.classList.toggle('on')">🅰️ AC</div>
+      </div>
+    </div>
+
+    <div class="fs-card reveal">
+      <div class="fs-title">🗺️ Map View</div>
+      <div class="map-preview" onclick="showToast('🗺️ Opening map...')">
+        <div class="mp-icon">🗺️</div>
+        <div>View on Map</div>
+        <div style="font-size:.72rem">6 hotels pinned</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="hotels-results">
+    <div class="results-bar reveal">
+      <div class="res-count">🏨 6 hotels found · Bali, Aug 15–20 · 2 guests · 5 nights</div>
+      <select class="field-input" style="width:auto;padding:7px 12px;font-size:.82rem" onchange="showToast('🔄 Sorting...')">
+        <option>Sort: AI Recommended</option>
+        <option>Sort: Price Low–High</option>
+        <option>Sort: Top Rated</option>
+        <option>Sort: Nearest Beach</option>
+      </select>
+    </div>
+
+    <!-- HOTEL 1 — AI PICK -->
+    <div class="hotel-card ai-pick reveal" onclick="openModal('hotelModal')">
+      <div class="hc-photo">
+        <img data-unsplash="bali villa private pool luxury" data-w="560" data-h="420" alt="The Layar"/>
+        <div class="hc-photo-badge" style="background:var(--gold);color:#333">⭐ Featured</div>
+        <button class="hc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+      </div>
+      <div class="hc-body">
+        <div class="hc-top">
+          <div>
+            <div class="hc-name">The Layar Private Villas</div>
+            <div class="hc-stars">★★★★★</div>
+          </div>
+          <div class="hc-rating">9.4</div>
+        </div>
+        <div class="hc-loc">📍 Seminyak, Bali · 5 min to beach</div>
+        <div class="hc-desc">Stunning private pool villas surrounded by tropical gardens in the heart of Seminyak. Each villa includes a personal butler, private infinity pool, and complimentary breakfast.</div>
+        <div class="hc-amenities">
+          <div class="hc-am">🏊 Private Pool</div>
+          <div class="hc-am">🍳 Breakfast</div>
+          <div class="hc-am">📶 WiFi</div>
+          <div class="hc-am">🚗 Airport Transfer</div>
+          <div class="hc-am">💆 Spa</div>
+        </div>
+        <div class="hc-footer">
+          <div class="hc-price">
+            <div class="from">From</div>
+            <div class="amount">₹2,400</div>
+            <div class="night">/night</div>
+            <div class="total">₹12,000 total · 5 nights</div>
+          </div>
+          <button class="hc-book-btn" onclick="event.stopPropagation();openModal('hotelModal')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOTEL 2 -->
+    <div class="hotel-card reveal delay-1" onclick="openModal('hotelModal')">
+      <div class="hc-photo">
+        <img data-unsplash="bali resort infinity pool jungle" data-w="560" data-h="420" alt="Alaya"/>
+        <div class="hc-photo-badge" style="background:var(--red);color:#fff">🔥 Deal</div>
+        <button class="hc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+      </div>
+      <div class="hc-body">
+        <div class="hc-top">
+          <div>
+            <div class="hc-name">Alaya Resort Ubud</div>
+            <div class="hc-stars">★★★★☆</div>
+          </div>
+          <div class="hc-rating" style="background:var(--sky)">8.9</div>
+        </div>
+        <div class="hc-loc">📍 Ubud, Bali · Near Monkey Forest</div>
+        <div class="hc-desc">A serene jungle retreat in the cultural heart of Bali. Features an infinity pool overlooking the lush Ubud valley, daily yoga sessions and farm-to-table dining.</div>
+        <div class="hc-amenities">
+          <div class="hc-am">🏊 Infinity Pool</div>
+          <div class="hc-am">🧘 Yoga</div>
+          <div class="hc-am">🍽️ Restaurant</div>
+          <div class="hc-am">📶 WiFi</div>
+        </div>
+        <div class="hc-footer">
+          <div class="hc-price">
+            <div class="from">From</div>
+            <div class="amount">₹1,800</div>
+            <div class="night">/night</div>
+            <div class="total">₹9,000 total · 5 nights</div>
+          </div>
+          <button class="hc-book-btn" onclick="event.stopPropagation();openModal('hotelModal')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOTEL 3 -->
+    <div class="hotel-card reveal delay-2" onclick="openModal('hotelModal')">
+      <div class="hc-photo">
+        <img data-unsplash="bali beach hotel ocean view" data-w="560" data-h="420" alt="Kuta Paradiso"/>
+        <div class="hc-photo-badge" style="background:var(--accent);color:#fff">👥 Popular</div>
+        <button class="hc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+      </div>
+      <div class="hc-body">
+        <div class="hc-top">
+          <div>
+            <div class="hc-name">Kuta Paradiso Hotel</div>
+            <div class="hc-stars">★★★★☆</div>
+          </div>
+          <div class="hc-rating" style="background:#e67e22">8.5</div>
+        </div>
+        <div class="hc-loc">📍 Kuta, Bali · Steps from the beach</div>
+        <div class="hc-desc">Perfectly located right next to Kuta Beach. Ideal for first-time Bali visitors. Large outdoor pool, multiple restaurants, and easy access to nightlife and shopping.</div>
+        <div class="hc-amenities">
+          <div class="hc-am">🏊 Pool</div>
+          <div class="hc-am">🍽️ Restaurant</div>
+          <div class="hc-am">🏋️ Gym</div>
+          <div class="hc-am">📶 WiFi</div>
+          <div class="hc-am">🏖️ Beach Access</div>
+        </div>
+        <div class="hc-footer">
+          <div class="hc-price">
+            <div class="from">From</div>
+            <div class="amount">₹1,200</div>
+            <div class="night">/night</div>
+            <div class="total">₹6,000 total · 5 nights</div>
+          </div>
+          <button class="hc-book-btn" onclick="event.stopPropagation();openModal('hotelModal')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOTEL 4 -->
+    <div class="hotel-card reveal delay-3" onclick="openModal('hotelModal')">
+      <div class="hc-photo">
+        <img data-unsplash="canggu bali surf hostel pool" data-w="560" data-h="420" alt="Canggu Hostel"/>
+        <div class="hc-photo-badge" style="background:var(--sky);color:#fff">💰 Budget</div>
+        <button class="hc-wishlist" onclick="event.stopPropagation();this.textContent='❤️';showToast('❤️ Saved!')">🤍</button>
+      </div>
+      <div class="hc-body">
+        <div class="hc-top">
+          <div>
+            <div class="hc-name">Beachside Hostel Canggu</div>
+            <div class="hc-stars">★★★☆☆</div>
+          </div>
+          <div class="hc-rating" style="background:#27ae60">8.2</div>
+        </div>
+        <div class="hc-loc">📍 Canggu, Bali · Surf beach 2 min walk</div>
+        <div class="hc-desc">The best budget option in Canggu! Vibrant social atmosphere, surf lessons on site, rooftop bar with sunset views, and the friendliest staff in Bali.</div>
+        <div class="hc-amenities">
+          <div class="hc-am">🏄 Surf Lessons</div>
+          <div class="hc-am">🍺 Rooftop Bar</div>
+          <div class="hc-am">📶 WiFi</div>
+          <div class="hc-am">🛵 Bike Rental</div>
+        </div>
+        <div class="hc-footer">
+          <div class="hc-price">
+            <div class="from">From</div>
+            <div class="amount">₹650</div>
+            <div class="night">/night</div>
+            <div class="total">₹3,250 total · 5 nights</div>
+          </div>
+          <button class="hc-book-btn" onclick="event.stopPropagation();openModal('hotelModal')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="hotelModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🏨 Book Hotel</div>
+      <button class="modal-close" onclick="closeModal('hotelModal')">✕</button>
+    </div>
+    <div style="background:var(--bg);border-radius:var(--radius);padding:14px;margin-bottom:16px">
+      <div style="font-weight:700;margin-bottom:8px">The Layar Private Villas</div>
+      <div style="display:flex;justify-content:space-between;font-size:.83rem;margin-bottom:5px"><span style="color:var(--muted)">Check-in</span><span>Aug 15, 2026</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:.83rem;margin-bottom:5px"><span style="color:var(--muted)">Check-out</span><span>Aug 20, 2026</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:.83rem;margin-bottom:5px"><span style="color:var(--muted)">Guests</span><span>2 Adults</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:.83rem;margin-bottom:5px"><span style="color:var(--muted)">Nights</span><span>5 nights</span></div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-display);font-size:1.1rem;font-weight:700;padding-top:10px;border-top:1px solid var(--border)"><span>Total</span><span>₹12,000</span></div>
+    </div>
+    <div style="margin-bottom:14px">
+      <label class="field-label">Room Type</label>
+      <select class="field-input">
+        <option>Garden Pool Villa — ₹2,400/night</option>
+        <option>Lagoon Pool Villa — ₹3,200/night</option>
+        <option>Family Pool Villa — ₹4,500/night</option>
+      </select>
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="closeModal('hotelModal');showToast('🎉 Hotel booked! Confirmation sent to email.')">Confirm Booking — ₹12,000</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">TripGenius</div>
+    <div class="footer-links">
+      <a onclick="goTo('../index.html')">Home</a>
+      <a onclick="goTo('flights.html')">Flights</a>
+      <a onclick="goTo('itinerary.html')">Itinerary</a>
+    </div>
+    <div class="footer-copy">© 2026 TripGenius</div>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script>
+function selectBgt(el) {
+  document.querySelectorAll('.bgt-btn').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  showToast('💰 Budget filter applied!');
+}
+</script>
+</body>
+</html>
